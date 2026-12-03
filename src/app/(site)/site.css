@@ -1282,11 +1282,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 @media (min-width: 861px) {
   .v2-bp.is-dial .v2-bp-main { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); }
   .v2-bp.is-dial .v2-bp-cells-bottom { grid-template-columns: minmax(0, 43fr) minmax(0, 17.3fr) minmax(0, 16fr) minmax(0, 23.7fr); }
-  .v2-bp.is-dial .v2-dial { --r: 30; --apex: 150px; }
-  .v2-bp.is-dial .v2-dial-item { width: 20cqw; }
-  .v2-bp.is-dial .v2-dial-item > * { transform: translateY(-4.5cqw); }
-  .v2-bp.is-dial .v2-dial-read { top: calc(var(--apex) + 11.5cqw); width: 34cqw; }
-  .v2-bp.is-dial .v2-dial-needle { height: 3cqw; top: calc(var(--apex) + 0.6cqw); }
+  .v2-bp.is-dial .v2-dial { --r: 37; --apex: 172px; }
+  .v2-bp.is-dial .v2-dial-item { width: 22cqw; }
+  .v2-bp.is-dial .v2-dial-item > * { transform: translateY(-5cqw); }
+  .v2-bp.is-dial .v2-dial-read { top: calc(var(--apex) + 14.5cqw); width: 40cqw; }
+  .v2-bp.is-dial .v2-dial-needle { height: 3.6cqw; top: calc(var(--apex) + 0.8cqw); }
 }
 .v2-bp.is-dial .v2-bp-sub { text-wrap: pretty; }
 

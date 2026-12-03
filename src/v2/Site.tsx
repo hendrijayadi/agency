@@ -38,18 +38,17 @@ export default function Site() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    let saved: SiteConfig | null = null;
-    try { saved = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch {}
-    const valid = saved?.sections?.length === DEFAULTS.sections.length ? saved : null;
+    // A link with settings in the hash opens those settings; the bare address always opens the
+    // defaults (preloader and cursor on), the way a first-time visitor sees the site.
+    localStorage.removeItem(STORE);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCfg(decode(location.hash) ?? (valid ? { ...DEFAULTS, ...valid } : DEFAULTS));
+    setCfg(decode(location.hash) ?? DEFAULTS);
     setReduce(matchMedia("(prefers-reduced-motion: reduce)").matches);
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(STORE, JSON.stringify(cfg));
     history.replaceState(null, "", `#${encode(cfg)}`);
   }, [cfg, ready]);
 
