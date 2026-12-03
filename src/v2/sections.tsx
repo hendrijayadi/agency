@@ -30,12 +30,20 @@ function Count({ n, word, as: Tag = "h2" }: { n: string; word: string; as?: "h2"
   );
 }
 
+// Wordmark from the Figma file (node 40006327:4008), cropped to the letters; it takes the text colour.
+function LogoMark() {
+  return (
+    <svg className="v2-logo-word" viewBox="5 42.7 265.4 57.3" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M5.06893 100V42.73H17.0743V67.0075L39.1286 42.73H52.9125L32.1921 65.9404L53.9796 100H41.1739L24.7221 73.5882L17.0743 81.8586V100H5.06893ZM56.5259 100L78.4024 42.73H91.5638L113.351 100H100.901L95.4766 86.2161H74.4006L69.0648 100H56.5259ZM76.1791 76.9675H93.6981L84.8941 53.935L76.1791 76.9675ZM121.701 100V42.73H133.706V90.7514H161.897V100H121.701ZM168.51 100V42.73H180.515V90.7514H208.706V100H168.51ZM213.54 100L235.417 42.73H248.578L270.366 100H257.916L252.491 86.2161H231.415L226.079 100H213.54ZM233.194 76.9675H250.713L241.909 53.935L233.194 76.9675Z" />
+    </svg>
+  );
+}
+
 export function Nav({ variant = "bar" }: { variant?: string }) {
   return (
     <header className={`v2-nav v2-nav-${variant}`}>
       <a className="v2-logo" href="#top" aria-label={`${studio.name}, back to top`}>
-        <span className="v2-logo-mark" aria-hidden="true" />
-        {studio.name}
+        <LogoMark />
       </a>
       <nav className="v2-nav-links" aria-label="Main">
         {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
@@ -614,9 +622,9 @@ function HeroCenter({ layout }: { layout: "strip" | "stack" | "corners" | "frame
       )}
       {layout === "frame" && (
         <div className="v2-hc-main">
-          <div className="v2-hc-head"><div>{kicker}{title}</div>{actions}</div>
+          <div className="v2-hc-head"><div><p className="v2-bp-tag" data-bp-in>{hero.tag}</p>{title}</div>{info}</div>
           <div className="v2-hc-frame">{steps}{orbit}</div>
-          <div className="v2-hc-foot">{sub}{info}</div>
+          <div className="v2-hc-foot">{sub}{actions}</div>
         </div>
       )}
     </section>
@@ -625,7 +633,7 @@ function HeroCenter({ layout }: { layout: "strip" | "stack" | "corners" | "frame
 
 /* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
    walks through the layers and follows the pointer. The bottom row is live studio information. */
-function HeroBoard({ stage = "sheet" }: { stage?: string }) {
+function HeroBoard({ stage = "sheet", flip = false }: { stage?: string; flip?: boolean }) {
   const p = hero.sheet.plates;
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
@@ -641,7 +649,7 @@ function HeroBoard({ stage = "sheet" }: { stage?: string }) {
 
   const pick = (i: number) => { setActive(i); setHovering(true); };
   return (
-    <section className="v2-bp" id="top" data-sheet onMouseLeave={() => setHovering(false)}>
+    <section className={`v2-bp${flip ? " is-flip" : ""}`} id="top" data-sheet onMouseLeave={() => setHovering(false)}>
       {stage !== "sheet" && <TileStrip tiles={TILES_TOP} active={active} where="top" />}
       <div className="v2-bp-main">
         <div className="v2-bp-copy">
@@ -768,6 +776,7 @@ export function Hero({ variant }: { variant: string }) {
   if (variant === "c-strip" || variant === "c-stack" || variant === "c-corners" || variant === "c-frame") {
     return <HeroCenter layout={variant.slice(2) as "strip" | "stack" | "corners" | "frame"} />;
   }
+  if (variant === "orbit-r") return <HeroBoard stage="orbit" flip />;
   if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;

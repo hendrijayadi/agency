@@ -1,7 +1,7 @@
 // All V2 copy. Lines marked DRAFT are placeholders to replace before launch.
 
 export const studio = {
-  name: "Lumen", // DRAFT: working name, replace with the real studio name
+  name: "Kalla", // from the logo in Figma
   email: "hello@lumen.studio", // DRAFT
   timeZone: "Asia/Makassar", // DRAFT: the studio's own time zone
   timeZoneLabel: "GMT+8",
@@ -22,9 +22,9 @@ export const hero = {
   chips: ["Creative", "Experience", "Solutions"],
   tag: "Design & engineering studio",
   bpTitle: "Design and code for founders who need their product to work",
-  bpSub: "Lumen is a small studio of designers and engineers. We shape the brand, draw the screens and write the code ourselves, so nothing gets lost between hand-offs.",
+  bpSub: "Kalla is a small studio of designers and engineers. We shape the brand, draw the screens and write the code ourselves, so nothing gets lost between hand-offs.",
   // The centred orbit hero: a headline in two halves, one above the orbit and one below it.
-  centerKicker: "Lumen · design + engineering",
+  centerKicker: "Kalla · design + engineering",
   centerTitle: ["From first sketch", "to shipped product."],
   // Hero "sheet": the product drawn as an exploded technical drawing.
   sheet: {
@@ -55,7 +55,7 @@ export const hero = {
 };
 
 export const intro =
-  "Lumen is a small studio for brand, product design and engineering. We work with founders and product teams in Europe, the US and Asia, with one team from the first conversation to the launch.";
+  "Kalla is a small studio for brand, product design and engineering. We work with founders and product teams in Europe, the US and Asia, with one team from the first conversation to the launch.";
 
 export const projects = [
   { name: "Northwind Pay", what: "Brand and web app", year: "2026", hue: "#EDEDED", ink: "#050505" },

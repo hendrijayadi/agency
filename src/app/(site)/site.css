@@ -1136,3 +1136,27 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 }
 .v2-hc-stack .v2-hc-orbit { align-self: stretch; }
 @media (max-width: 860px) { .v2-hc-strip .v2-hc-steps { display: none; } }
+
+/* Logo: the wordmark from Figma, sized to the nav. */
+.v2-logo-word { display: block; height: 17px; width: auto; }
+.v2-nav-minimal .v2-logo-word { color: #fff; }
+
+/* V4: the dark tag above the headline; status on the right; buttons beside the copy at the bottom. */
+.v2-hc-frame .v2-hc-head .v2-bp-tag { display: inline-block; }
+.v2-hc-frame .v2-hc-head .v2-hc-info { padding-bottom: 6px; }
+.v2-hc-frame .v2-hc-foot { align-items: center; }
+
+/* Board hero, flipped: the orbit on the left, the copy on the right, the divider in the middle. */
+.v2-bp.is-flip .v2-bp-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.v2-bp.is-flip .v2-bp-copy { order: 2; border-right: 0; border-left: 1px solid var(--bp-line); padding: 48px var(--pad) 48px 7%; }
+.v2-bp.is-flip .v2-bp-stage { order: 1; }
+.v2-bp.is-flip .v2-bp-cells-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 3fr); }
+.v2-bp.is-flip .v2-bp-cells-blank { order: 9; border-left: 1px solid var(--bp-line); }
+.v2-bp.is-flip .v2-bp-cells-bottom > div:first-child { padding-left: 20px; }
+.v2-bp.is-flip .v2-bp-cells-bottom > div:nth-child(2) { padding-left: var(--pad); }
+.v2-bp.is-flip .v2-bp-cells-bottom > div:nth-child(4) { border-right: 0; }
+@media (max-width: 860px) {
+  .v2-bp.is-flip .v2-bp-main { grid-template-columns: 1fr; }
+  .v2-bp.is-flip .v2-bp-copy { order: 0; border-left: 0; padding: 40px var(--pad); }
+  .v2-bp.is-flip .v2-bp-cells-bottom { grid-template-columns: 1fr 1fr; }
+}

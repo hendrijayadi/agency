@@ -8,11 +8,11 @@ import { runMotion, gsap, ScrollTrigger } from "./motion";
 import { studio } from "./content";
 import { Closing, Faq, Hero, Intro, Nav, Process, Services, Studio, Work } from "./sections";
 
-const STORE = "agency-v10";
+const STORE = "agency-v11";
 
 function renderSection(s: Section, motion: boolean) {
   switch (s.id) {
-    case "hero": return <Hero variant={motion || ["c-strip", "c-stack", "c-corners", "c-frame", "sheet", "orbit", "belt", "numeral", "matrix", "focus", "path", "hours", "chips"].includes(s.variant) ? s.variant : "still"} />;
+    case "hero": return <Hero variant={motion || ["c-strip", "c-stack", "c-corners", "c-frame", "orbit-r", "sheet", "orbit", "belt", "numeral", "matrix", "focus", "path", "hours", "chips"].includes(s.variant) ? s.variant : "still"} />;
     case "intro": return <Intro />;
     case "work": return <Work variant={s.variant} />;
     case "services": return <Services variant={s.variant} />;
