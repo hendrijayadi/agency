@@ -16,6 +16,9 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
     { id: "sheet", label: "Papan garis + lapisan terurai" },
+    { id: "matrix", label: "Papan garis + matriks 4 kolom" },
+    { id: "focus", label: "Papan garis + satu figur besar" },
+    { id: "path", label: "Papan garis + jalur proses" },
     { id: "hours", label: "Jam kerja kamu vs kami (orisinal)" },
     { id: "chips", label: "Label miring + iPhone (desain Figma)" },
     { id: "story", label: "Cerita produk di browser" },

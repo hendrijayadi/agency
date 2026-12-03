@@ -12,7 +12,7 @@ const STORE = "agency-v7";
 
 function renderSection(s: Section, motion: boolean) {
   switch (s.id) {
-    case "hero": return <Hero variant={motion || ["sheet", "hours", "chips"].includes(s.variant) ? s.variant : "still"} />;
+    case "hero": return <Hero variant={motion || ["sheet", "matrix", "focus", "path", "hours", "chips"].includes(s.variant) ? s.variant : "still"} />;
     case "intro": return <Intro />;
     case "work": return <Work variant={s.variant} />;
     case "services": return <Services variant={s.variant} />;
@@ -58,9 +58,14 @@ export default function Site() {
   useEffect(() => {
     if (!showLoader) return;
     const el = document.querySelector<HTMLElement>("[data-count]");
+    const box = document.querySelector<HTMLElement>(".v2-loader");
     const n = { v: 0 };
     const tl = gsap.timeline({ onComplete: () => setLoading(false) });
-    tl.to(n, { v: 100, duration: 1.3, ease: "power2.inOut", onUpdate: () => { if (el) el.textContent = String(Math.round(n.v)); } })
+    tl.to(n, { v: 100, duration: 1.3, ease: "power2.inOut", onUpdate: () => {
+      const v = Math.round(n.v);
+      if (el) el.textContent = String(v).padStart(3, "0");
+      box?.style.setProperty("--p", String(n.v));
+    } })
       .to(".v2-loader", { yPercent: -100, duration: 0.9, ease: "power4.inOut" });
     return () => { tl.kill(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,7 +147,8 @@ export default function Site() {
       {showLoader && (
         <div className="v2-loader" aria-hidden="true">
           <span className="v2-loader-name">{studio.name}</span>
-          <span className="v2-loader-count"><span data-count>0</span></span>
+          <span className="v2-loader-count"><span data-count>000</span></span>
+          <span className="v2-loader-rule" />
         </div>
       )}
       <Nav variant={cfg.nav} />

@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
 import { useEffect, useState, type ComponentType } from "react";
-import { Basket, Branches, Cabinet, Dish, Keyboard, Laptop, Lockers, Loupe, Patch, Phone, Phosphor, Plot, Riffle, Router, Terminal, Vault, type HairlineProps } from "@lucasmarkes/hairline/react";
+import { Basket, Branches, Cabinet, Dish, Exploded, Keyboard, Laptop, Lockers, Loupe, Patch, Phone, Phosphor, Plot, Rebuild, Riffle, Router, Stack, Terminal, Turntable, Vault, type HairlineProps } from "@lucasmarkes/hairline/react";
 import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
 const mail = `mailto:${studio.email}`;
@@ -317,9 +317,107 @@ function BoardStrip({ figs, where }: { figs: ComponentType<HairlineProps>[]; whe
   );
 }
 
+/* ---------- Alternative stages for the board hero, all built from Hairline figures ---------- */
+type FigC = ComponentType<HairlineProps>;
+// Three figures per discipline, in the order of the plates (brand, interface, code, launch).
+const STAGE_FIGS: FigC[][] = [
+  [Riffle, Turntable, Loupe],
+  [Exploded, Phone, Laptop],
+  [Terminal, Branches, Stack],
+  [Router, Plot, Rebuild],
+];
+// What each lead figure shows, for the caption under the large one.
+const FIG_CAPTION = ["A tray of cards", "An app window in layers", "A terminal and its history", "A bar chart, lifting"];
+
+// Version 1: a 4×3 matrix, one column per discipline; the active column draws itself, the rest stay faint.
+function StageMatrix({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  const p = hero.sheet.plates;
+  return (
+    <div className="v2-matrix">
+      {p.map((pl, c) => (
+        <div key={pl.n} className={`v2-matrix-col${c === active ? " is-active" : ""}`} onMouseEnter={() => onPick(c)}>
+          <p className="v2-matrix-head"><span>{pl.n}</span> {pl.name}<small>{pl.note}</small></p>
+          {STAGE_FIGS[c].map((Fig, r) => (
+            <div key={r} className="v2-matrix-cell"><Fig intensity={0.5} play={c === active} label="" /></div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Version 2: one large figure for the active discipline, the list of steps beside it.
+function StageFocus({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  const p = hero.sheet.plates;
+  return (
+    <div className="v2-focus">
+      <ol className="v2-focus-list">
+        {p.map((pl, i) => (
+          <li key={pl.n} className={i === active ? "is-active" : ""} onMouseEnter={() => onPick(i)}>
+            <span className="v2-focus-n">{pl.n}</span>
+            <span className="v2-focus-name">{pl.name}</span>
+            <span className="v2-focus-note">{pl.note}</span>
+            <i className="v2-focus-bar" />
+          </li>
+        ))}
+      </ol>
+      <figure className="v2-focus-fig">
+        <span className="v2-crop" aria-hidden="true"><i /><i /><i /><i /></span>
+        {STAGE_FIGS.map((figs, i) => {
+          const Fig = figs[0];
+          return <div key={i} className={`v2-focus-one${i === active ? " is-active" : ""}`}><Fig intensity={0.7} play={i === active} label="" /></div>;
+        })}
+        <figcaption><span>Fig. {p[active].n}</span> {FIG_CAPTION[active]}</figcaption>
+      </figure>
+      <div className="v2-focus-thumbs" aria-hidden="true">
+        {STAGE_FIGS.flatMap((figs, i) => figs.slice(1).map((Fig, j) => (
+          <div key={`${i}-${j}`} className={`v2-focus-thumb${i === active ? " is-active" : ""}`}><Fig intensity={0.4} label="" /></div>
+        )))}
+      </div>
+    </div>
+  );
+}
+
+// Version 3: the four steps as stations on a dashed path; a dot travels it and lights each one in turn.
+const PATH_PTS: [number, number][] = [[170, 110], [450, 230], [170, 380], [450, 505]]; // in a 620×620 box
+function StagePath({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  const p = hero.sheet.plates;
+  const d = PATH_PTS.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+  const seg = PATH_PTS.slice(1).map(([x, y], i) => Math.hypot(x - PATH_PTS[i][0], y - PATH_PTS[i][1]));
+  const total = seg.reduce((a, b) => a + b, 0);
+  const done = seg.slice(0, active).reduce((a, b) => a + b, 0);
+  const [dx, dy] = PATH_PTS[active];
+  return (
+    <div className="v2-path">
+      <svg className="v2-path-svg" viewBox="0 0 620 620" aria-hidden="true">
+        <defs>
+          <linearGradient id="v2-path-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ff8a1f" /><stop offset="0.5" stopColor="#ff4d8d" /><stop offset="1" stopColor="#b86bff" />
+          </linearGradient>
+        </defs>
+        <path d={d} className="v2-path-base" />
+        <path d={d} className="v2-path-done" style={{ strokeDasharray: total, strokeDashoffset: total - done }} />
+        {PATH_PTS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={4} className={`v2-path-node${i <= active ? " is-on" : ""}`} />)}
+        <circle r={7} className="v2-path-dot" style={{ transform: `translate(${dx}px, ${dy}px)` }} />
+      </svg>
+      {p.map((pl, i) => {
+        const Fig = STAGE_FIGS[i][0];
+        const [x, y] = PATH_PTS[i];
+        return (
+          <div key={pl.n} className={`v2-path-stop${i === active ? " is-active" : ""}${i % 2 ? " is-right" : ""}`}
+            style={{ left: `${(x / 620) * 100}%`, top: `${(y / 620) * 100}%` }} onMouseEnter={() => onPick(i)}>
+            <div className="v2-path-fig"><Fig intensity={0.5} play={i === active} label="" /></div>
+            <p className="v2-path-label"><span>{pl.n}</span> {pl.name}<small>{pl.note}</small></p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
    walks through the layers and follows the pointer. The bottom row is live studio information. */
-function HeroBoard() {
+function HeroBoard({ stage = "sheet" }: { stage?: string }) {
   const p = hero.sheet.plates;
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
@@ -346,12 +444,16 @@ function HeroBoard() {
             <a className="v2-btn2 v2-btn2-line v2-btn2-lg" href="#work">Our work</a>
           </div>
         </div>
-        <div className="v2-bp-stage">
-          <div className="v2-bp-board">
-            <BoardStrip figs={STRIP_TOP} where="top" />
-            <div className="v2-bp-board-in"><SheetFigure active={active} onPick={pick} /></div>
-            <BoardStrip figs={STRIP_BOTTOM} where="bottom" />
-          </div>
+        <div className="v2-bp-stage" data-stage={stage}>
+          {stage === "sheet" ? (
+            <div className="v2-bp-board">
+              <BoardStrip figs={STRIP_TOP} where="top" />
+              <div className="v2-bp-board-in"><SheetFigure active={active} onPick={pick} /></div>
+              <BoardStrip figs={STRIP_BOTTOM} where="bottom" />
+            </div>
+          ) : stage === "matrix" ? <StageMatrix active={active} onPick={pick} />
+            : stage === "focus" ? <StageFocus active={active} onPick={pick} />
+            : <StagePath active={active} onPick={pick} />}
         </div>
       </div>
       <dl className="v2-bp-cells v2-bp-cells-bottom">
@@ -450,7 +552,7 @@ function HeroHours() {
 }
 
 export function Hero({ variant }: { variant: string }) {
-  if (variant === "sheet") return <HeroBoard />;
+  if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;
   const still = variant === "still";
