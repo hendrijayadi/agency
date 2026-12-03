@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
 import { useEffect, useState, type ComponentType } from "react";
-import { Basket, Branches, Keyboard, Laptop, Loupe, Phone, Plot, Riffle, type HairlineProps } from "@lucasmarkes/hairline/react";
+import { Basket, Branches, Cabinet, Dish, Keyboard, Laptop, Lockers, Loupe, Patch, Phone, Phosphor, Plot, Riffle, Router, Terminal, Vault, type HairlineProps } from "@lucasmarkes/hairline/react";
 import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
 const mail = `mailto:${studio.email}`;
@@ -40,7 +40,10 @@ export function Nav() {
       <nav className="v2-nav-links" aria-label="Main">
         {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
       </nav>
-      <a className="v2-nav-cta" href={mail}>{hero.cta} <span aria-hidden="true">↗</span></a>
+      <div className="v2-nav-actions">
+        <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
+        <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
+      </div>
     </header>
   );
 }
@@ -201,7 +204,7 @@ function HeroChips() {
   );
 }
 
-/* ---------- Hero "sheet": the product as an exploded technical drawing ---------- */
+/* ---------- Exploded drawing of the product: four plates ---------- */
 // Four plates (brand, interface, code, launch) drawn in isometric projection. They sit
 // apart by SHEET_GAP; motion.ts scrubs that gap while the section is held in place.
 const SHEET_GAP = 96;
@@ -284,36 +287,59 @@ function SheetFigure() {
   );
 }
 
-function HeroSheet() {
-  const now = useNow();
-  const date = now ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(now) : "—";
-  const s = hero.sheet;
+/* Hero "board": the light line layout (tile rows, divider, board with traces) around the copy,
+   with the exploded drawing above on the board. */
+type Tile = { w: number; kind: "dots" | "hatch" | "lines" | "fig" | "card" | "blank"; Fig?: ComponentType<HairlineProps>; label?: string };
+const TOP_TILES: Tile[] = [
+  { w: 15, kind: "dots" }, { w: 13, kind: "fig", Fig: Patch }, { w: 4, kind: "hatch" }, { w: 11, kind: "fig", Fig: Dish },
+  { w: 3, kind: "lines" }, { w: 13, kind: "fig", Fig: Cabinet }, { w: 9, kind: "fig", Fig: Phosphor },
+  { w: 13, kind: "dots" }, { w: 19, kind: "card", label: `${studio.name} / 2026` },
+];
+const BOTTOM_TILES: Tile[] = [
+  { w: 4, kind: "blank" }, { w: 13, kind: "fig", Fig: Router }, { w: 14, kind: "dots" }, { w: 11, kind: "fig", Fig: Lockers },
+  { w: 2, kind: "hatch" }, { w: 16, kind: "fig", Fig: Terminal }, { w: 17, kind: "fig", Fig: Keyboard }, { w: 8, kind: "fig", Fig: Vault },
+  { w: 15, kind: "dots" },
+];
+
+function TileRow({ tiles, where }: { tiles: Tile[]; where: string }) {
   return (
-    <section className="v2-sheet" id="top" data-sheet>
-      <div className="v2-sheet-sticky">
-        <div className="v2-sheet-frame">
-          <div className="v2-sheet-ref v2-sheet-ref-t" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((n) => <span key={n}>{n}</span>)}</div>
-          <div className="v2-sheet-ref v2-sheet-ref-b" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((n) => <span key={n}>{n}</span>)}</div>
-          <div className="v2-sheet-ref v2-sheet-ref-l" aria-hidden="true">{["A", "B", "C", "D"].map((n) => <span key={n}>{n}</span>)}</div>
-          <div className="v2-sheet-ref v2-sheet-ref-r" aria-hidden="true">{["A", "B", "C", "D"].map((n) => <span key={n}>{n}</span>)}</div>
-          <div className="v2-sheet-in">
-            <div className="v2-sheet-copy">
-              <h1 className="v2-sheet-title" data-rise>{hero.title}</h1>
-              <p className="v2-sheet-sub">{hero.sub}</p>
-            </div>
-            <div className="v2-sheet-stage"><SheetFigure /></div>
-            <p className="v2-sheet-figcap">{s.fig}</p>
-            <dl className="v2-sheet-block">
-              <div><dt>Drawing</dt><dd>{s.drawing}</dd></div>
-              <div><dt>Date</dt><dd suppressHydrationWarning>{date}</dd></div>
-              <div className="is-wide"><dt>Disciplines</dt><dd>{s.disciplines}</dd></div>
-              <div><dt>Studio time</dt><dd><Clock /> {studio.timeZoneLabel}</dd></div>
-              <div><dt>Reply</dt><dd>{s.reply}</dd></div>
-              <a className="v2-sheet-cta" href={mail}><span>{hero.cta}</span><span aria-hidden="true">↗</span></a>
-            </dl>
+    <div className={`v2-bp-row v2-bp-row-${where}`} aria-hidden="true">
+      {tiles.map((t, i) => (
+        <div key={i} className={`v2-bp-tile v2-bp-k-${t.kind}`} style={{ flexGrow: t.w }} data-bp-tile>
+          {t.kind === "fig" && t.Fig && <div className="v2-bp-fig"><t.Fig play intensity={0.5} label="" /></div>}
+          {t.kind === "card" && <div className="v2-bp-card"><span /></div>}
+          {t.label && <span className="v2-bp-label">{t.label}</span>}
+          <i className="v2-bp-pin v2-bp-pin-a" /><i className="v2-bp-pin v2-bp-pin-b" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HeroBoard() {
+  return (
+    <section className="v2-bp" id="top" data-sheet>
+      <TileRow tiles={TOP_TILES} where="top" />
+      <div className="v2-bp-main">
+        <div className="v2-bp-copy">
+          <p className="v2-bp-tag" data-bp-in>{hero.tag}</p>
+          <h1 className="v2-bp-title" data-bp-in>{hero.bpTitle}</h1>
+          <p className="v2-bp-sub" data-bp-in>{hero.bpSub}</p>
+          <div className="v2-bp-actions" data-bp-in>
+            <a className="v2-btn2 v2-btn2-dark v2-btn2-lg" href={mail}>{hero.cta}</a>
+            <a className="v2-btn2 v2-btn2-line v2-btn2-lg" href="#work">Our work</a>
+          </div>
+        </div>
+        <div className="v2-bp-stage">
+          <span className="v2-bp-trace v2-bp-trace-l" data-bp-trace /><span className="v2-bp-trace v2-bp-trace-r" data-bp-trace />
+          <span className="v2-bp-port v2-bp-port-l" /><span className="v2-bp-port v2-bp-port-r" />
+          <div className="v2-bp-board">
+            <div className="v2-bp-board-in"><SheetFigure /></div>
+            <span className="v2-bp-ticks v2-bp-ticks-t" /><span className="v2-bp-ticks v2-bp-ticks-b" />
           </div>
         </div>
       </div>
+      <TileRow tiles={BOTTOM_TILES} where="bottom" />
     </section>
   );
 }
@@ -404,7 +430,7 @@ function HeroHours() {
 }
 
 export function Hero({ variant }: { variant: string }) {
-  if (variant === "sheet") return <HeroSheet />;
+  if (variant === "sheet") return <HeroBoard />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;
   const still = variant === "still";

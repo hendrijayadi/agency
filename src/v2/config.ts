@@ -15,7 +15,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
-    { id: "sheet", label: "Lembar gambar teknik (orisinal)" },
+    { id: "sheet", label: "Papan garis + lapisan terurai" },
     { id: "hours", label: "Jam kerja kamu vs kami (orisinal)" },
     { id: "chips", label: "Label miring + iPhone (desain Figma)" },
     { id: "story", label: "Cerita produk di browser" },
@@ -49,7 +49,8 @@ export type SiteConfig = {
 const ORDER: SectionId[] = ["hero", "intro", "work", "services", "process", "studio", "faq", "closing"];
 
 export const DEFAULTS: SiteConfig = {
-  sections: ORDER.map((id) => ({ id, on: true, variant: VARIANTS[id]?.[0].id ?? "" })),
+  // Only the hero shows for now; the other sections are switched on one by one in the Atur panel.
+  sections: ORDER.map((id) => ({ id, on: id === "hero", variant: VARIANTS[id]?.[0].id ?? "" })),
   smooth: true,
   preloader: true,
   cursor: true,
@@ -59,13 +60,13 @@ export const DEFAULTS: SiteConfig = {
 
 export function encode(c: SiteConfig) {
   const s = c.sections.map((x) => `${x.id}.${+x.on}.${x.variant || "-"}`).join(",");
-  return `v6&s=${s}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
+  return `v7&s=${s}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
 }
 
 export function decode(hash: string): SiteConfig | null {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
   // Links saved before the original heroes carry an older marker and fall back to the defaults.
-  if (!p.has("v6") || !p.get("s")) return null;
+  if (!p.has("v7") || !p.get("s")) return null;
   const sections: Section[] = [];
   for (const part of p.get("s")!.split(",")) {
     const [id, on, variant] = part.split(".") as [SectionId, string, string];

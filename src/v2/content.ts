@@ -20,6 +20,9 @@ export const hero = {
   sub: "A design and engineering studio for founders and product teams worldwide.",
   cta: "Start a project",
   chips: ["Creative", "Experience", "Solutions"],
+  tag: "Design & engineering studio",
+  bpTitle: "Design and code for founders who need their product to work, not just look good",
+  bpSub: "One small team for brand, product design and engineering. We find what is holding the product back, design the fix and build it with you.",
   // Hero "sheet": the product drawn as an exploded technical drawing.
   sheet: {
     fig: "Fig. 1 — One product, four layers, one team",

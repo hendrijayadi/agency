@@ -41,22 +41,27 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       if (opts.intro) gsap.from(el.querySelectorAll(".v2-wi"), { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.05, delay: 0.1 });
     });
 
-    // Drawing-sheet hero: the plates of the exploded drawing come apart while the section is held.
-    const sheet = root.querySelector<HTMLElement>("[data-sheet]");
-    if (sheet && innerWidth >= 760) {
-      const plates = Array.from(sheet.querySelectorAll<SVGGElement>("[data-plate]"));
-      const rails = Array.from(sheet.querySelectorAll<SVGLineElement>("[data-rail]"));
-      const shift = sheet.querySelector<SVGGElement>("[data-sheet-shift]");
+    // Board hero: tiles and copy come in, the traces draw out, then the drawing's plates come apart.
+    const bp = root.querySelector<HTMLElement>(".v2-bp");
+    if (bp) {
+      const plates = Array.from(bp.querySelectorAll<SVGGElement>("[data-plate]"));
+      const rails = Array.from(bp.querySelectorAll<SVGLineElement>("[data-rail]"));
+      const shift = bp.querySelector<SVGGElement>("[data-sheet-shift]");
       const setGap = (gap: number) => {
         plates.forEach((g, i) => g.setAttribute("transform", `translate(0 ${-i * gap})`));
         rails.forEach((l) => l.setAttribute("y2", String(Number(l.getAttribute("y1")) - gap * 3)));
         shift?.setAttribute("transform", `translate(0 ${(gap * 3) / 2 - 170})`);
       };
-      sheet.classList.add("is-scrub");
-      setGap(18);
-      ScrollTrigger.create({ trigger: sheet, start: "top top", end: "bottom bottom", onUpdate: (st) => setGap(18 + (110 - 18) * st.progress) });
-      if (opts.intro) gsap.from(sheet.querySelectorAll(".v2-sheet-block > *, .v2-sheet-sub, .v2-sheet-figcap"), { y: 14, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.05, delay: 0.3 });
-      cleanups.push(() => { sheet.classList.remove("is-scrub"); setGap(96); });
+      if (opts.intro) {
+        gsap.from(bp.querySelectorAll("[data-bp-tile]"), { opacity: 0, duration: 0.8, ease: "power2.out", stagger: { each: 0.04, from: "random" } });
+        gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
+        gsap.from(bp.querySelectorAll("[data-bp-trace]"), { scaleX: 0, duration: 1.2, ease: "power3.inOut", delay: 0.4 });
+        gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
+        const g = { v: 0 };
+        setGap(0);
+        gsap.to(g, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9, onUpdate: () => setGap(g.v) });
+      }
+      cleanups.push(() => setGap(96));
     }
 
     // Figma hero: the word chips drop in, tilting into place, and lean a little toward the pointer.

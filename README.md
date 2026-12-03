@@ -9,7 +9,7 @@ Next.js 16 site for a design and engineering studio. Live on Vercel from `main`.
 ## Where things are
 
 - `src/v2/content.ts` holds all copy. Lines marked DRAFT (name, email, time zone, projects) are placeholders.
-- `src/v2/sections.tsx` holds the sections. There are two original heroes. The default, "sheet", draws the product as an exploded technical drawing with four plates (brand, interface, code, launch), a drawing frame with grid references and a title block; the plates come apart as you scroll. The alternative, "hours", is black and shows the visitor's local time, the studio's state and a 24-hour ribbon of both working days with the overlap hatched. The Figma hero (tilted word chips and a phone) and the older browser hero are still in the Atur panel.
+- `src/v2/sections.tsx` holds the sections. For now only the hero shows; the other sections are kept and can be switched on one by one in the Atur panel. The default hero, "sheet", keeps the light line layout (tile rows of Hairline figures, a divider, a board with traces) and puts an original exploded drawing on the board: four plates (brand, interface, code, launch) that come apart on load. The alternative, "hours", is black and lays the visitor's working day against the studio's on a 24-hour ribbon. The Figma hero (tilted word chips and a phone) and the older browser hero are still in the panel.
 - `src/v2/motion.ts` holds the animations (GSAP + ScrollTrigger, Lenis smooth scroll).
 - `src/v2/config.ts` holds the settings panel options.
 - `src/app/(site)/site.css` holds all V2 styles, scoped under `.v2`.

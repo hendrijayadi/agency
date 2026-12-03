@@ -8,7 +8,7 @@ import { runMotion, gsap, ScrollTrigger } from "./motion";
 import { studio } from "./content";
 import { Closing, Faq, Hero, Intro, Nav, Process, Services, Studio, Work } from "./sections";
 
-const STORE = "agency-v6";
+const STORE = "agency-v7";
 
 function renderSection(s: Section, motion: boolean) {
   switch (s.id) {
