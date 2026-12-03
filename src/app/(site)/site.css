@@ -1321,7 +1321,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 .v2-orbit-ring ellipse.is-front { fill: none; stroke: url(#v2-orbit-arc); stroke-width: 2; stroke-dasharray: none; animation: none; }
 @keyframes v2-ring-flow { to { stroke-dashoffset: -96; } }
 .v2-orbit-glow { position: absolute; left: 50%; top: calc(50% + 19cqw); z-index: 0; width: 34cqw; height: 9cqw; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 77, 141, 0.26), rgba(184, 107, 255, 0.14) 55%, rgba(255, 138, 31, 0) 100%); filter: blur(10px); animation: v2-glow 4.5s ease-in-out infinite; }
-@keyframes v2-glow { 50% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.92); } }
+  background: radial-gradient(closest-side, rgba(255, 77, 141, 0.26), rgba(184, 107, 255, 0.14) 55%, rgba(255, 138, 31, 0) 100%); filter: blur(10px); opacity: calc(0.45 + 0.55 * var(--pop, 0)); transform: translate(-50%, -50%) scale(calc(0.8 + 0.35 * var(--pop, 0))); }
 .v2-orbit-center span { background: linear-gradient(100deg, #ff8a1f, #ff4d8d 50%, #b86bff); -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .v2-orbit-ring ellipse, .v2-orbit-glow { animation: none; } }
