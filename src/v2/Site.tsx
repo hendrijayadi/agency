@@ -32,6 +32,8 @@ export default function Site() {
   const [copied, setCopied] = useState("");
   const mainRef = useRef<HTMLElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorTopRef = useRef<HTMLDivElement>(null);
+  const cursorLabelRef = useRef<HTMLSpanElement>(null);
   const introDone = useRef(false);
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -106,19 +108,25 @@ export default function Site() {
     return undo;
   }, [ready, showLoader, cfg, motion]);
 
-  // Cursor: a small dot that grows over links and buttons.
+  // Cursor: a dot that trails the pointer. Over links and buttons a ticked ring opens around it;
+  // over anything marked data-cursor the ring opens fully, turns, and shows that word.
   useEffect(() => {
-    const dot = cursorRef.current;
-    if (!cfg.cursor || !motion || !dot || matchMedia("(hover: none)").matches) return;
-    const xTo = gsap.quickTo(dot, "x", { duration: 0.3, ease: "power3" });
-    const yTo = gsap.quickTo(dot, "y", { duration: 0.3, ease: "power3" });
+    const dot = cursorRef.current, top = cursorTopRef.current, label = cursorLabelRef.current;
+    if (!cfg.cursor || !motion || !dot || !top || matchMedia("(hover: none)").matches) return;
+    const to = (el: HTMLElement, k: "x" | "y") => gsap.quickTo(el, k, { duration: 0.42, ease: "power3" });
+    const xs = [to(dot, "x"), to(top, "x")], ys = [to(dot, "y"), to(top, "y")];
     const move = (e: MouseEvent) => {
-      xTo(e.clientX); yTo(e.clientY);
-      dot.classList.toggle("is-big", !!(e.target as HTMLElement).closest("a,button"));
-      dot.classList.add("is-on");
+      xs.forEach((f) => f(e.clientX)); ys.forEach((f) => f(e.clientY));
+      const t = e.target as HTMLElement;
+      const tagged = t.closest<HTMLElement>("[data-cursor]");
+      const big = !!tagged, mid = !big && !!t.closest("a,button");
+      if (label && tagged) label.textContent = tagged.dataset.cursor || "";
+      for (const el of [dot, top]) { el.classList.toggle("is-big", big); el.classList.toggle("is-mid", mid); el.classList.add("is-on"); }
     };
+    const out = () => { dot.classList.remove("is-on"); top.classList.remove("is-on"); };
     addEventListener("mousemove", move);
-    return () => { removeEventListener("mousemove", move); dot.classList.remove("is-on"); };
+    document.documentElement.addEventListener("mouseleave", out);
+    return () => { removeEventListener("mousemove", move); document.documentElement.removeEventListener("mouseleave", out); out(); };
   }, [cfg.cursor, motion]);
 
   const setSection = (id: string, patch: Partial<Section>) =>
@@ -157,7 +165,24 @@ export default function Site() {
           <Fragment key={`${s.id}-${s.variant}-${motion}`}>{renderSection(s, motion)}</Fragment>
         ))}
       </main>
-      {cfg.cursor && motion && <div className="v2-cursor" ref={cursorRef} aria-hidden="true" />}
+      {cfg.cursor && motion && (
+        <>
+          <div className="v2-cursor" ref={cursorRef} aria-hidden="true">
+            <span className="v2-cur-dot" />
+            <span className="v2-cur-ring"><svg viewBox="-50 -50 100 100">
+              <circle r="45" />
+              {Array.from({ length: 40 }, (_, i) => <line key={i} x1="0" y1={i % 10 === 0 ? -35 : -40} x2="0" y2="-45" transform={`rotate(${i * 9})`} />)}
+            </svg></span>
+          </div>
+          <div className="v2-cursor v2-cursor-top" ref={cursorTopRef} aria-hidden="true">
+            <span className="v2-cur-ring"><svg viewBox="-50 -50 100 100">
+              <defs><linearGradient id="v2-cur-grad" x1="0" x2="1"><stop offset="0" stopColor="#ff8a1f" /><stop offset=".5" stopColor="#ff4d8d" /><stop offset="1" stopColor="#b86bff" /></linearGradient></defs>
+              <path d="M -24 -41.6 A 48 48 0 0 1 24 -41.6" />
+            </svg></span>
+            <span className="v2-cur-label" ref={cursorLabelRef} />
+          </div>
+        </>
+      )}
 
       <button className="v2-panel-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         {open ? "Tutup" : "Atur"}

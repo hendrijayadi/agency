@@ -15,10 +15,10 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
+    { id: "c-frame", label: "Orbit tengah V4: bingkai" },
     { id: "c-strip", label: "Orbit tengah V1: strip atas-bawah" },
     { id: "c-stack", label: "Orbit tengah V2: tumpuk di tengah" },
     { id: "c-corners", label: "Orbit tengah V3: empat sudut" },
-    { id: "c-frame", label: "Orbit tengah V4: bingkai" },
     { id: "orbit-r", label: "Papan garis + orbit, teks di kanan" },
     { id: "orbit-rb", label: "Orbit, teks kiri + strip berjalan di bawah" },
     { id: "orbit-dial", label: "Orbit dial: roda instrumen, teks kiri + strip berjalan" },
@@ -82,7 +82,7 @@ export const DEFAULTS: SiteConfig = {
 
 export function encode(c: SiteConfig) {
   const s = c.sections.map((x) => `${x.id}.${+x.on}.${x.variant || "-"}`).join(",");
-  return `v11&s=${s}&nv=${c.nav}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
+  return `v11&s=${s}&nv=${c.nav}&sm=${+c.smooth}&pl=${+c.preloader}&cr=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
 }
 
 export function decode(hash: string): SiteConfig | null {
@@ -103,7 +103,7 @@ export function decode(hash: string): SiteConfig | null {
     nav: NAV_VARIANTS.some((v) => v.id === p.get("nv")) ? p.get("nv")! : DEFAULTS.nav,
     smooth: p.get("sm") !== "0",
     preloader: p.get("pl") !== "0",
-    cursor: p.get("cu") !== "0",
+    cursor: p.get("cr") !== "0", // "cu" was the old key: links that turned the old dot off keep the new cursor
     motion: p.get("mo") !== "0",
     speed: sp >= 0.5 && sp <= 2 ? sp : 1,
   };

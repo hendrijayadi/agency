@@ -1282,10 +1282,31 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 @media (min-width: 861px) {
   .v2-bp.is-dial .v2-bp-main { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); }
   .v2-bp.is-dial .v2-bp-cells-bottom { grid-template-columns: minmax(0, 43fr) minmax(0, 17.3fr) minmax(0, 16fr) minmax(0, 23.7fr); }
-  .v2-bp.is-dial .v2-dial { --r: 37; --apex: 96px; }
-  .v2-bp.is-dial .v2-dial-item { width: 24cqw; }
-  .v2-bp.is-dial .v2-dial-item > * { transform: translateY(-6cqw); }
-  .v2-bp.is-dial .v2-dial-read { top: calc(var(--apex) + 15cqw); width: 40cqw; }
-  .v2-bp.is-dial .v2-dial-needle { height: 3.6cqw; top: calc(var(--apex) + 0.8cqw); }
+  .v2-bp.is-dial .v2-dial { --r: 30; --apex: 150px; }
+  .v2-bp.is-dial .v2-dial-item { width: 20cqw; }
+  .v2-bp.is-dial .v2-dial-item > * { transform: translateY(-4.5cqw); }
+  .v2-bp.is-dial .v2-dial-read { top: calc(var(--apex) + 11.5cqw); width: 34cqw; }
+  .v2-bp.is-dial .v2-dial-needle { height: 3cqw; top: calc(var(--apex) + 0.6cqw); }
 }
 .v2-bp.is-dial .v2-bp-sub { text-wrap: pretty; }
+
+/* Cursor: a trailing dot; a ticked ring opens over links and buttons and turns, fully open with a word
+   over anything marked data-cursor. The ticks blend with what is under them, so they read on light and dark. */
+.v2-cursor { position: fixed; left: 0; top: 0; z-index: 150; width: 0; height: 0; margin: 0; border-radius: 0; background: none; pointer-events: none; opacity: 0; transition: opacity 0.3s; mix-blend-mode: difference; }
+.v2-cursor-top { z-index: 151; mix-blend-mode: normal; }
+.v2-cursor.is-on { opacity: 1; }
+.v2-cursor.is-big { width: 0; height: 0; margin: 0; }
+.v2-cur-dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-cur-ring { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; opacity: 0; transform: scale(0.15); transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s; }
+.v2-cur-ring svg { display: block; width: 100%; height: 100%; overflow: visible; animation: v2-cur-spin 9s linear infinite; }
+.v2-cur-ring circle, .v2-cur-ring line { fill: none; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.v2-cur-ring path { fill: none; stroke: url(#v2-cur-grad); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@keyframes v2-cur-spin { to { transform: rotate(360deg); } }
+.v2-cursor.is-mid .v2-cur-ring { opacity: 1; transform: scale(0.44); }
+.v2-cursor.is-mid .v2-cur-dot { transform: scale(0.6); }
+.v2-cursor.is-big .v2-cur-ring { opacity: 1; transform: scale(1); }
+.v2-cursor.is-big .v2-cur-ring svg { animation-duration: 5s; }
+.v2-cursor.is-big .v2-cur-dot { transform: scale(0); }
+.v2-cur-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(0.6); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #111; white-space: nowrap; background: rgba(255, 255, 255, 0.92); padding: 3px 6px; border-radius: 3px; opacity: 0; transition: opacity 0.25s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.v2-cursor.is-big .v2-cur-label { opacity: 1; transform: translate(-50%, -50%); }
+@media (prefers-reduced-motion: reduce) { .v2-cur-ring svg { animation: none; } }

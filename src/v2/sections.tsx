@@ -472,7 +472,7 @@ function StageOrbit({ onFront }: { onFront?: (d: number) => void }) {
     return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
   }, []);
   return (
-    <div className="v2-orbit" ref={box}>
+    <div className="v2-orbit" ref={box} data-cursor="Spin">
       <svg className="v2-orbit-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <ellipse cx="50" cy="50" rx="39" ry="20.7" />
       </svg>
@@ -538,7 +538,7 @@ function StageDial({ onFront }: { onFront?: (d: number) => void }) {
     return () => { cancelAnimationFrame(raf); clearInterval(id); el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); };
   }, []);
   return (
-    <div className="v2-dial" ref={box}>
+    <div className="v2-dial" ref={box} data-cursor="Paused">
       <div className="v2-dial-rotor" aria-hidden="true">
         <svg viewBox="-100 -100 200 200">
           <circle className="v2-dial-disc" r="100" />
@@ -568,7 +568,7 @@ function StageDial({ onFront }: { onFront?: (d: number) => void }) {
         ))}
       </div>
       {ORBIT.map(({ Fig, d }, k) => (
-        <button key={k} type="button" className={`v2-dial-item${k === front ? " is-active" : ""}`} data-dial onClick={() => goTo.current(k)} aria-label={`Turn to ${p[d].name}`}>
+        <button key={k} type="button" className={`v2-dial-item${k === front ? " is-active" : ""}`} data-dial data-cursor="Turn" onClick={() => goTo.current(k)} aria-label={`Turn to ${p[d].name}`}>
           <Fig intensity={0.5} play={k === front} label="" />
         </button>
       ))}
