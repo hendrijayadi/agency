@@ -488,7 +488,7 @@ function StageOrbit({ onFront }: { onFront?: (d: number) => void }) {
   );
 }
 
-// Orbit "dial": a big instrument wheel rising from the floor of the stage. It turns one notch at a
+// Orbit "dial": a big instrument wheel rising from the floor of the stage. It turns clockwise one notch at a
 // time and the figure that reaches the needle at the top is read out in the middle; hover pauses it,
 // a click turns any figure to the needle.
 const DIAL_TICKS = Array.from({ length: 120 }, (_, i) => i * 3);
@@ -506,6 +506,7 @@ function StageDial({ onFront }: { onFront?: (d: number) => void }) {
     const rotor = el.querySelector<HTMLElement>(".v2-dial-rotor")!;
     const items = Array.from(el.querySelectorAll<HTMLElement>("[data-dial]"));
     const n = items.length, step = 360 / n;
+    const R = parseFloat(getComputedStyle(el).getPropertyValue("--r")) || 50; // radius, in cqw
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let a = 0, target = 0, raf = 0, last = -1, paused = false;
     const place = () => {
@@ -514,11 +515,11 @@ function StageDial({ onFront }: { onFront?: (d: number) => void }) {
         const t = ((k * step + a) * Math.PI) / 180;
         const up = Math.max(0, Math.cos(t));
         const sc = 0.62 + 0.5 * up ** 4;
-        it.style.transform = `translate(-50%, -50%) translate(${(Math.sin(t) * 50).toFixed(2)}cqw, ${(-Math.cos(t) * 50).toFixed(2)}cqw) scale(${sc.toFixed(3)})`;
+        it.style.transform = `translate(-50%, -50%) translate(${(Math.sin(t) * R).toFixed(2)}cqw, ${(-Math.cos(t) * R).toFixed(2)}cqw) scale(${sc.toFixed(3)})`;
         it.style.opacity = (0.25 + 0.75 * up ** 2).toFixed(3);
       });
       const k = (((Math.round(-a / step)) % n) + n) % n;
-      if (deg.current) deg.current.textContent = String(Math.round(((-a % 360) + 360) % 360)).padStart(3, "0");
+      if (deg.current) deg.current.textContent = String(Math.round(((a % 360) + 360) % 360)).padStart(3, "0");
       if (k !== last) { last = k; setFront(k); report.current?.(ORBIT[k].d); }
     };
     const loop = () => { a += (target - a) * 0.075; place(); raf = requestAnimationFrame(loop); };
@@ -528,7 +529,7 @@ function StageDial({ onFront }: { onFront?: (d: number) => void }) {
       target -= d * step;
       if (still) { a = target; place(); }
     };
-    const id = still ? 0 : window.setInterval(() => { if (!paused) target -= step; }, 3000);
+    const id = still ? 0 : window.setInterval(() => { if (!paused) target += step; }, 3000); // clockwise
     const enter = () => { paused = true; }, leave = () => { paused = false; };
     place();
     if (!still) raf = requestAnimationFrame(loop);
@@ -759,7 +760,7 @@ function HeroBoard({ stage = "sheet", flip = false, belt = false }: { stage?: st
 
   const pick = (i: number) => { setActive(i); setHovering(true); };
   return (
-    <section className={`v2-bp${flip ? " is-flip" : ""}${belt ? " is-belt" : ""}`} id="top" data-sheet onMouseLeave={() => setHovering(false)}>
+    <section className={`v2-bp${flip ? " is-flip" : ""}${belt ? " is-belt" : ""}${stage === "dial" ? " is-dial" : ""}`} id="top" data-sheet onMouseLeave={() => setHovering(false)}>
       {stage !== "sheet" && !belt && <TileStrip tiles={TILES_TOP} active={active} where="top" />}
       <div className="v2-bp-main">
         <div className="v2-bp-copy">

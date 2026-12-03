@@ -1246,8 +1246,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 
 /* Orbit "dial": an instrument wheel rising from the stage floor; turns one notch at a time. */
 .v2-bp-stage[data-stage="dial"] { padding: 0; place-items: stretch; --hairline-plate: #fff; }
-.v2-dial { --apex: clamp(64px, 16cqw, 120px); position: relative; width: 100%; height: 100%; min-height: calc(var(--apex) + 62cqw); container-type: inline-size; overflow: hidden; }
-.v2-dial-rotor, .v2-dial-spin { position: absolute; left: 50%; top: calc(var(--apex) + 50cqw); width: 100cqw; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.v2-dial { --r: 50; --apex: clamp(64px, 16cqw, 120px); position: relative; width: 100%; height: 100%; min-height: calc(var(--apex) + (var(--r) + 12) * 1cqw); container-type: inline-size; overflow: hidden; }
+.v2-dial-rotor, .v2-dial-spin { position: absolute; left: 50%; top: calc(var(--apex) + var(--r) * 1cqw); width: calc(var(--r) * 2cqw); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .v2-dial-rotor svg, .v2-dial-spin { display: block; width: 100%; height: 100%; overflow: visible; }
 .v2-dial-disc { fill: #fbfbfb; }
 .v2-dial-track { fill: none; stroke: #d2d2d2; stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -1269,12 +1269,23 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 .v2-dial-step.is-active { opacity: 1; transform: none; filter: none; }
 .v2-dial-step span { display: block; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #9a9a9a; margin-bottom: 8px; }
 .v2-dial-step small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; color: #8a8a8a; margin-top: 4px; }
-.v2-dial-item { position: absolute; left: 50%; top: calc(var(--apex) + 50cqw); z-index: 3; width: 30cqw; padding: 0; border: 0; background: none; cursor: pointer; will-change: transform, opacity; transform-origin: 50% 50%; }
+.v2-dial-item { position: absolute; left: 50%; top: calc(var(--apex) + var(--r) * 1cqw); z-index: 3; width: 30cqw; padding: 0; border: 0; background: none; cursor: pointer; will-change: transform, opacity; transform-origin: 50% 50%; }
 .v2-dial-item > * { transform: translateY(-8cqw); }
 .v2-dial-item::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%); opacity: 0; transform: translateY(-4cqw); transition: opacity 0.4s; }
 .v2-dial-item::after { display: none; }
 .v2-dial-item:focus-visible { outline: 2px solid #ff4d8d; outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .v2-dial-spin { animation: none; } }
 @media (max-width: 860px) { .v2-bp-stage[data-stage="dial"] { padding: 0; } .v2-dial-step { font-size: 18px; } .v2-dial-read { width: 64cqw; } }
-.v2-dial-window { position: absolute; left: 50%; top: calc(var(--apex) + 50cqw); width: 100cqw; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 1; overflow: visible; pointer-events: none; }
+.v2-dial-window { position: absolute; left: 50%; top: calc(var(--apex) + var(--r) * 1cqw); width: calc(var(--r) * 2cqw); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 1; overflow: visible; pointer-events: none; }
 .v2-dial-window path { fill: none; stroke: url(#v2-dial-grad); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* Desktop: a smaller wheel, and the divider moved left so the wheel clears it. */
+@media (min-width: 861px) {
+  .v2-bp.is-dial .v2-bp-main { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); }
+  .v2-bp.is-dial .v2-bp-cells-bottom { grid-template-columns: minmax(0, 43fr) minmax(0, 17.3fr) minmax(0, 16fr) minmax(0, 23.7fr); }
+  .v2-bp.is-dial .v2-dial { --r: 37; --apex: 96px; }
+  .v2-bp.is-dial .v2-dial-item { width: 24cqw; }
+  .v2-bp.is-dial .v2-dial-item > * { transform: translateY(-6cqw); }
+  .v2-bp.is-dial .v2-dial-read { top: calc(var(--apex) + 15cqw); width: 40cqw; }
+  .v2-bp.is-dial .v2-dial-needle { height: 3.6cqw; top: calc(var(--apex) + 0.8cqw); }
+}
+.v2-bp.is-dial .v2-bp-sub { text-wrap: pretty; }
