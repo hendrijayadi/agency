@@ -2,7 +2,8 @@
 // Small static SVG icons from the Figma file; next/image adds nothing for these.
 /* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
+import { Basket, Branches, Exploded, Keyboard, Loupe, Phone, Plot, Riffle, type HairlineProps } from "@lucasmarkes/hairline/react";
 import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
 const mail = `mailto:${studio.email}`;
@@ -184,19 +185,18 @@ export function Intro() {
 
 /* ---------- Work ---------- */
 
-function ProjectArt({ i }: { i: number }) {
-  // Abstract placeholder art per project, until real case-study images exist.
+// Hairline figures (github.com/lucasmarkes/hairline, MIT) stand in for case-study images.
+// Each project gets the figure closest to what was built.
+const PROJECT_FIGS: ComponentType<HairlineProps>[] = [Exploded, Phone, Basket, Plot];
+const STEP_FIGS: ComponentType<HairlineProps>[] = [Loupe, Riffle, Keyboard, Branches];
+
+function ProjectArt({ i, play }: { i: number; play?: boolean }) {
   const p = projects[i];
-  const shapes = [
-    <g key="a"><circle cx="300" cy="200" r="140" /><rect x="420" y="80" width="200" height="240" rx="100" opacity=".55" /></g>,
-    <g key="b"><rect x="160" y="70" width="180" height="260" rx="28" /><rect x="380" y="110" width="180" height="260" rx="28" opacity=".55" /></g>,
-    <g key="c"><path d="M120 320 320 80l200 240z" /><circle cx="560" cy="150" r="70" opacity=".55" /></g>,
-    <g key="d"><rect x="120" y="230" width="60" height="100" /><rect x="210" y="170" width="60" height="160" /><rect x="300" y="120" width="60" height="210" /><rect x="390" y="190" width="60" height="140" opacity=".55" /><rect x="480" y="90" width="60" height="240" /></g>,
-  ];
+  const Fig = PROJECT_FIGS[i % PROJECT_FIGS.length];
   return (
-    <svg className="v2-art" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" style={{ background: p.hue, color: p.ink }} aria-hidden="true">
-      <g fill="currentColor">{shapes[i % shapes.length]}</g>
-    </svg>
+    <div className="v2-art" style={{ background: p.hue, ["--fig-ink" as string]: p.ink, ["--fig-bg" as string]: p.hue }}>
+      <div className="v2-fig-box"><Fig play={play} intensity={0.6} label={`Line drawing standing in for the ${p.name} case study`} /></div>
+    </div>
   );
 }
 
@@ -293,7 +293,7 @@ function Ecosystem() {
         ))}
         <div className="v2-eco-float" data-eco-float aria-hidden="true">
           <div className="v2-eco-float-card">
-            <div className="v2-eco-float-img"><ProjectArt i={0} /></div>
+            <div className="v2-eco-float-img"><ProjectArt i={0} play /></div>
             <div className="v2-eco-float-foot">
               <span className="v2-eco-float-who">
                 <span className="v2-eco-float-avatar" />
@@ -342,6 +342,11 @@ function ServicesList() {
 
 /* ---------- Process ---------- */
 
+function StepFig({ i }: { i: number }) {
+  const Fig = STEP_FIGS[i % STEP_FIGS.length];
+  return <div className="v2-step-fig"><Fig intensity={0.6} label={`Line drawing for the ${process[i].name} step`} /></div>;
+}
+
 export function Process({ variant }: { variant: string }) {
   return (
     <section className={`v2-process v2-process-${variant}`} id="process" data-hsection={variant === "horizontal" ? "" : undefined}>
@@ -356,6 +361,7 @@ export function Process({ variant }: { variant: string }) {
               <span className="v2-step-when">{s.when}</span>
               <h3>{s.name}</h3>
               <p>{s.text}</p>
+              <StepFig i={i} />
               <div className="v2-step-bar" aria-hidden="true"><span style={{ width: `${(i + 1) * 25}%` }} /></div>
             </article>
           ))}

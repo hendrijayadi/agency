@@ -33,6 +33,10 @@ npm run build
 npm run lint
 ```
 
+## Illustrations
+
+The line drawings are figures from [Hairline](https://github.com/lucasmarkes/hairline) (MIT), `@lucasmarkes/hairline`. They answer the mouse. Each project and process step picks its figure in `src/v2/sections.tsx` (`PROJECT_FIGS`, `STEP_FIGS`); colours come from the `--hairline-*` properties in `site.css`. They stand in for real case-study images.
+
 ## Gesit font
 
 The free Gesit download is a personal-use demo, so it is not bundled. After buying a licence:

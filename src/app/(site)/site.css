@@ -178,8 +178,6 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 .v2-card-meta { display: flex; gap: 8px 32px; flex-wrap: wrap; align-items: baseline; padding: 18px 24px; color: var(--mid); font-size: 15px; }
 .v2-card-name { color: var(--ink); font-weight: 600; font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.01em; margin-right: auto; }
 .v2-art { display: block; width: 100%; height: min(64vh, 48vw); }
-.v2-card:hover .v2-art g { transform: translateX(10px); }
-.v2-art g { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1); }
 
 .v2-list { position: relative; border-top: 1px solid var(--line); }
 .v2-list-row {
@@ -476,3 +474,19 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2-eco-cta { margin-top: 28px; }
   .v2-eco-float { display: none; }
 }
+
+/* ---------- Hairline figures (assets) ---------- */
+.v2-art { display: grid; place-items: center; overflow: hidden; }
+.v2-fig-box { height: 118%; aspect-ratio: 5 / 4; max-width: 118%; flex: none; }
+.v2-art, .v2-step-fig {
+  --hairline-plate: var(--fig-bg);
+  --hairline-hi: var(--fig-ink);
+  --hairline-edge: color-mix(in srgb, var(--fig-ink) 80%, var(--fig-bg));
+  --hairline-mid: color-mix(in srgb, var(--fig-ink) 65%, var(--fig-bg));
+  --hairline-lo: color-mix(in srgb, var(--fig-ink) 35%, var(--fig-bg));
+  --hairline-stroke: 1.2;
+}
+.v2-step-fig { --fig-bg: var(--pine-2); --fig-ink: #fff; --hairline-hi: var(--lime); margin: 8px -12px 0; }
+.v2-process.is-pinned .v2-step { min-height: 0; }
+.v2-process.is-pinned .v2-step-fig { width: 78%; margin: 0 auto; }
+.v2-eco-float-img .v2-fig-box { height: 100%; }
