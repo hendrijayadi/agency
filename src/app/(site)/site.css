@@ -1160,3 +1160,12 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2-bp.is-flip .v2-bp-copy { order: 0; border-left: 0; padding: 40px var(--pad); }
   .v2-bp.is-flip .v2-bp-cells-bottom { grid-template-columns: 1fr 1fr; }
 }
+
+/* V4: a larger, flatter orbit that fills the frame's width (ring ry follows the shorter box). */
+@media (min-width: 861px) {
+  .v2-hc-frame .v2-hc-orbit { padding: 0; }
+  .v2-hc-frame .v2-orbit { width: min(940px, 84%); aspect-ratio: 1 / 0.64; }
+  .v2-hc-frame .v2-orbit-ring ellipse { ry: 26.6px; }
+  .v2-hc-frame .v2-orbit-item { width: 25%; }
+  .v2-hc-frame .v2-orbit-center p { font-size: 26px; }
+}
