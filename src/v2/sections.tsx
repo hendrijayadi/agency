@@ -418,10 +418,12 @@ function StagePath({ active, onPick }: { active: number; onPick: (i: number) => 
 // Version 4: figures ride a tilted ring around the step name; the nearest one names the step.
 const ORBIT: { Fig: FigC; d: number }[] = STAGE_FIGS.flatMap((figs, d) => figs.slice(0, 2).map((Fig) => ({ Fig, d })))
   .sort((a, b) => a.d - b.d).reduce<{ Fig: FigC; d: number }[]>((acc, x, i, arr) => { acc[(i % 2) * 4 + Math.floor(i / 2)] = arr[i]; return acc; }, []);
-function StageOrbit() {
+function StageOrbit({ onFront }: { onFront?: (d: number) => void }) {
   const p = hero.sheet.plates;
   const box = useRef<HTMLDivElement>(null);
   const [front, setFront] = useState(0);
+  const report = useRef(onFront);
+  useEffect(() => { report.current = onFront; }, [onFront]);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -440,7 +442,7 @@ function StageOrbit() {
         it.style.zIndex = String(depth > 0 ? 3 : 1);
         if (depth > bestDepth) { bestDepth = depth; best = k; }
       });
-      if (best !== last) { last = best; setFront(ORBIT[best].d); }
+      if (best !== last) { last = best; setFront(ORBIT[best].d); report.current?.(ORBIT[best].d); }
     };
     const loop = () => { v += (target - v) * 0.05; a += v; place(); raf = requestAnimationFrame(loop); };
     const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); target = ((e.clientX - r.left) / r.width - 0.5) * 0.03; };
@@ -517,6 +519,39 @@ function StageNumeral({ active, onPick }: { active: number; onPick: (i: number) 
   );
 }
 
+/* Strips of tiles above and below the hero, in our own marks: registration crosses, an index
+   label per figure, rules like the preloader number, a step ruler and the copy's dot grid.
+   Each figure belongs to a step; the tiles of the step at the front of the orbit light up. */
+type Tile = { k: "fig"; Fig: FigC; d: number; w: number } | { k: "rule" | "ticks" | "dots" | "gap"; w: number };
+const TILES_TOP: Tile[] = [
+  { k: "dots", w: 1.3 }, { k: "fig", Fig: Phosphor, d: 0, w: 2 }, { k: "rule", w: 0.8 }, { k: "fig", Fig: Laptop, d: 1, w: 2 },
+  { k: "ticks", w: 1.3 }, { k: "fig", Fig: Dish, d: 3, w: 2 }, { k: "gap", w: 0.4 }, { k: "fig", Fig: Cabinet, d: 2, w: 2 }, { k: "dots", w: 1.2 },
+];
+const TILES_BOTTOM: Tile[] = [
+  { k: "ticks", w: 1 }, { k: "fig", Fig: Patch, d: 2, w: 2.2 }, { k: "gap", w: 0.4 }, { k: "fig", Fig: Loupe, d: 0, w: 2 }, { k: "rule", w: 0.8 },
+  { k: "fig", Fig: Keyboard, d: 1, w: 2 }, { k: "dots", w: 1.2 }, { k: "fig", Fig: Vault, d: 3, w: 2 }, { k: "rule", w: 0.6 },
+];
+function TileStrip({ tiles, active, where }: { tiles: Tile[]; active: number; where: "top" | "bottom" }) {
+  const p = hero.sheet.plates;
+  const first = where === "top" ? 1 : 5;
+  return (
+    <div className={`v2-tiles v2-tiles-${where}`} style={{ gridTemplateColumns: tiles.map((t) => `${t.w}fr`).join(" ") }} aria-hidden="true">
+      {tiles.map((t, i) => {
+        if (t.k !== "fig") return <div key={i} className={`v2-tile is-${t.k}`}>{t.k === "ticks" && <span>{where === "top" ? "0—100" : "01—04"}</span>}</div>;
+        const f = first + tiles.slice(0, i).filter((x) => x.k === "fig").length;
+        const { Fig } = t;
+        return (
+          <div key={i} className={`v2-tile is-fig${t.d === active ? " is-active" : ""}`}>
+            <span className="v2-tile-label">F.{String(f).padStart(2, "0")} · {p[t.d].name}</span>
+            <i className="v2-tile-cross" /><i className="v2-tile-cross" />
+            <div className="v2-tile-fig"><Fig intensity={0.5} play={t.d === active} label="" /></div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
    walks through the layers and follows the pointer. The bottom row is live studio information. */
 function HeroBoard({ stage = "sheet" }: { stage?: string }) {
@@ -528,14 +563,15 @@ function HeroBoard({ stage = "sheet" }: { stage?: string }) {
 
   // Without a pointer on it, the highlight walks through the layers.
   useEffect(() => {
-    if (hovering) return;
+    if (hovering || stage === "orbit") return;
     const id = setInterval(() => setActive((a) => (a + 1) % p.length), 2600);
     return () => clearInterval(id);
-  }, [hovering, p.length]);
+  }, [hovering, p.length, stage]);
 
   const pick = (i: number) => { setActive(i); setHovering(true); };
   return (
     <section className="v2-bp" id="top" data-sheet onMouseLeave={() => setHovering(false)}>
+      {stage !== "sheet" && <TileStrip tiles={TILES_TOP} active={active} where="top" />}
       <div className="v2-bp-main">
         <div className="v2-bp-copy">
           <p className="v2-bp-tag" data-bp-in>{hero.tag}</p>
@@ -555,12 +591,13 @@ function HeroBoard({ stage = "sheet" }: { stage?: string }) {
             </div>
           ) : stage === "matrix" ? <StageMatrix active={active} onPick={pick} />
             : stage === "focus" ? <StageFocus active={active} onPick={pick} />
-            : stage === "orbit" ? <StageOrbit />
+            : stage === "orbit" ? <StageOrbit onFront={setActive} />
             : stage === "belt" ? <StageBelt active={active} onPick={pick} />
             : stage === "numeral" ? <StageNumeral active={active} onPick={pick} />
             : <StagePath active={active} onPick={pick} />}
         </div>
       </div>
+      {stage !== "sheet" && <TileStrip tiles={TILES_BOTTOM} active={active} where="bottom" />}
       <dl className="v2-bp-cells v2-bp-cells-bottom">
         <div className="v2-bp-cells-blank" aria-hidden="true" />
         <div><dt>Status</dt><dd suppressHydrationWarning><i className={`v2-status${open ? " is-open" : ""}`} />{open === null ? "—" : open ? "Open, at our desks" : "Closed, back at 09:00"}</dd></div>
