@@ -2,8 +2,8 @@
 // Small static SVG icons from the Figma file; next/image adds nothing for these.
 /* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import { Basket, Branches, Keyboard, Laptop, Loupe, Phone, Plot, Riffle, type HairlineProps } from "@lucasmarkes/hairline/react";
+import { useEffect, useState, type ComponentType } from "react";
+import { Basket, Branches, Cabinet, Dish, Keyboard, Laptop, Lockers, Loupe, Patch, Phone, Phosphor, Plot, Riffle, Router, Terminal, Vault, type HairlineProps } from "@lucasmarkes/hairline/react";
 import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
 const mail = `mailto:${studio.email}`;
@@ -45,7 +45,6 @@ export function Nav({ variant = "bar" }: { variant?: string }) {
       ) : (
         <div className="v2-nav-actions">
           <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
-          <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
         </div>
       )}
     </header>
@@ -295,16 +294,6 @@ function SheetFigure({ active = -1, onPick }: { active?: number; onPick?: (i: nu
   );
 }
 
-// A small flat copy of a plate's drawing, for the stage cells.
-function PlateIcon({ i }: { i: number }) {
-  return (
-    <svg className="v2-cell-icon" viewBox="-160 -6 392 240" aria-hidden="true">
-      <polygon className="v2-sheet-top" points={[iso(0, 0), iso(PW, 0), iso(PW, PD), iso(0, PD)].join(" ")} />
-      <g transform={TOP} className="v2-sheet-art"><PlateArt i={i} /></g>
-    </svg>
-  );
-}
-
 function studioOpen(now: Date | null) {
   if (!now) return null;
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: studio.timeZone, weekday: "short", hour: "numeric", hourCycle: "h23" }).formatToParts(now);
@@ -313,16 +302,25 @@ function studioOpen(now: Date | null) {
   return !["Sat", "Sun"].includes(day) && working(hour);
 }
 
-/* Hero "board": thin-line layout. The top row names the four layers of the drawing; each label
-   on the drawing runs up to its cell, and hovering either one lights both. The bottom row is
-   live studio information. */
+// Small, faint Hairline figures in a strip along the board's top and bottom edges.
+const STRIP_TOP: ComponentType<HairlineProps>[] = [Patch, Router, Vault, Dish, Cabinet, Phosphor];
+const STRIP_BOTTOM: ComponentType<HairlineProps>[] = [Lockers, Basket, Plot, Laptop, Terminal, Keyboard];
+function BoardStrip({ figs, where }: { figs: ComponentType<HairlineProps>[]; where: string }) {
+  return (
+    <div className={`v2-strip v2-strip-${where}`} aria-hidden="true">
+      {figs.map((Fig, i) => <div key={i} className="v2-strip-cell"><Fig intensity={0.4} label="" /></div>)}
+    </div>
+  );
+}
+
+/* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
+   walks through the layers and follows the pointer. The bottom row is live studio information. */
 function HeroBoard() {
   const p = hero.sheet.plates;
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
   const now = useNow();
   const open = studioOpen(now);
-  const ref = useRef<HTMLElement>(null);
 
   // Without a pointer on it, the highlight walks through the layers.
   useEffect(() => {
@@ -331,51 +329,9 @@ function HeroBoard() {
     return () => clearInterval(id);
   }, [hovering, p.length]);
 
-  // Link lines: from each cell down, across to a lane left of the labels, down to the plate.
-  // Lanes nest (Brand outermost, lowest jog last) so no two lines cross.
-  useEffect(() => {
-    const sec = ref.current;
-    if (!sec) return;
-    let raf = 0;
-    const draw = () => {
-      raf = requestAnimationFrame(draw);
-      const paths = sec.querySelectorAll<SVGPathElement>("[data-link]");
-      if (innerWidth < 860) { paths.forEach((el) => el.setAttribute("d", "")); return; }
-      const r = sec.getBoundingClientRect();
-      const board = sec.querySelector(".v2-bp-board")?.getBoundingClientRect();
-      const labels = Array.from(sec.querySelectorAll("[data-label]")).map((el) => el.getBoundingClientRect().left);
-      if (!board || !labels.length) return;
-      const lane = Math.min(...labels) - r.left - 14;
-      paths.forEach((path, i) => {
-        const cell = sec.querySelector(`[data-cell="${i}"]`)?.getBoundingClientRect();
-        const a = sec.querySelector(`[data-anchor="${i}"]`)?.getBoundingClientRect();
-        if (!cell || !a) return;
-        const cx = cell.left + cell.width / 2 - r.left, cb = cell.bottom - r.top;
-        const d = lane - (p.length - 1 - i) * 9;
-        const h = board.top - r.top + 22 + i * 12;
-        const x = a.left + a.width / 2 - r.left, y = a.top + a.height / 2 - r.top;
-        path.setAttribute("d", `M${cx.toFixed(1)} ${cb.toFixed(1)}V${h.toFixed(1)}H${d.toFixed(1)}V${y.toFixed(1)}H${x.toFixed(1)}`);
-      });
-    };
-    draw();
-    return () => cancelAnimationFrame(raf);
-  }, [p.length]);
-
   const pick = (i: number) => { setActive(i); setHovering(true); };
   return (
-    <section className="v2-bp" id="top" data-sheet ref={ref} onMouseLeave={() => setHovering(false)}>
-      <div className="v2-bp-cells v2-bp-cells-top">
-        <p className="v2-bp-cap">{hero.sheet.fig}</p>
-        {p.map((pl, i) => (
-          <button key={pl.n} type="button" className={`v2-cell${i === active ? " is-active" : ""}`} data-cell={i}
-            onMouseEnter={() => pick(i)} onFocus={() => pick(i)} aria-pressed={i === active}>
-            <span className="v2-cell-n">{pl.n}</span>
-            <span className="v2-cell-name">{pl.name}</span>
-            <span className="v2-cell-note">{pl.note}</span>
-            <PlateIcon i={i} />
-          </button>
-        ))}
-      </div>
+    <section className="v2-bp" id="top" data-sheet onMouseLeave={() => setHovering(false)}>
       <div className="v2-bp-main">
         <div className="v2-bp-copy">
           <p className="v2-bp-tag" data-bp-in>{hero.tag}</p>
@@ -388,8 +344,9 @@ function HeroBoard() {
         </div>
         <div className="v2-bp-stage">
           <div className="v2-bp-board">
+            <BoardStrip figs={STRIP_TOP} where="top" />
             <div className="v2-bp-board-in"><SheetFigure active={active} onPick={pick} /></div>
-            <span className="v2-bp-ticks v2-bp-ticks-t" /><span className="v2-bp-ticks v2-bp-ticks-b" />
+            <BoardStrip figs={STRIP_BOTTOM} where="bottom" />
           </div>
         </div>
       </div>
@@ -399,14 +356,6 @@ function HeroBoard() {
         <div><dt>Reply</dt><dd>{hero.sheet.reply}</dd></div>
         <div><dt>Disciplines</dt><dd>{hero.sheet.disciplines}</dd></div>
       </dl>
-      <svg className="v2-links" aria-hidden="true">
-        <defs>
-          <linearGradient id="v2-accent-link" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ff8a1f" /><stop offset="0.5" stopColor="#ff4d8d" /><stop offset="1" stopColor="#b86bff" />
-          </linearGradient>
-        </defs>
-        {p.map((pl, i) => <path key={pl.n} data-link className={i === active ? "is-active" : ""} />)}
-      </svg>
     </section>
   );
 }

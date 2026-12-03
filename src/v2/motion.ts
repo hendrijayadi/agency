@@ -65,8 +65,7 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       const toX = gsap.quickTo(pointer, "x", { duration: 1.2, ease: "power3" });
       if (opts.intro) {
         gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
-        gsap.from(bp.querySelectorAll(".v2-cell, .v2-bp-cells-bottom > div"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05 });
-        gsap.from(bp.querySelector(".v2-links"), { opacity: 0, duration: 1, delay: 1.6 });
+        gsap.from(bp.querySelectorAll(".v2-bp-cells-bottom > div, .v2-strip-cell"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05 });
         gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
         gsap.to(open, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9 });
       }

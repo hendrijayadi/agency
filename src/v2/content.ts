@@ -21,7 +21,7 @@ export const hero = {
   cta: "Start a project",
   chips: ["Creative", "Experience", "Solutions"],
   tag: "Design & engineering studio",
-  bpTitle: "Design and code for founders who need their product to work, not just look good",
+  bpTitle: "Design and code for founders who need their product to work",
   bpSub: "One small team for brand, product design and engineering. We find what is holding the product back, design the fix and build it with you.",
   // Hero "sheet": the product drawn as an exploded technical drawing.
   sheet: {
