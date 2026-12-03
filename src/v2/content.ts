@@ -22,7 +22,10 @@ export const hero = {
   chips: ["Creative", "Experience", "Solutions"],
   tag: "Design & engineering studio",
   bpTitle: "Design and code for founders who need their product to work",
-  bpSub: "One small team for brand, product design and engineering. We find what is holding the product back, design the fix and build it with you.",
+  bpSub: "Lumen is a small studio of designers and engineers. We shape the brand, draw the screens and write the code ourselves, so nothing gets lost between hand-offs.",
+  // The centred orbit hero: a headline in two halves, one above the orbit and one below it.
+  centerKicker: "Lumen · design + engineering",
+  centerTitle: ["From first sketch", "to shipped product."],
   // Hero "sheet": the product drawn as an exploded technical drawing.
   sheet: {
     fig: "Fig. 1 — One product, four layers, one team",

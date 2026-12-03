@@ -552,6 +552,44 @@ function TileStrip({ tiles, active, where }: { tiles: Tile[]; active: number; wh
   );
 }
 
+/* Hero "center": the orbit is the hero. The headline is split around it, a ruler of the four
+   steps runs under the nav and lights the step at the front, and the copy and live studio
+   details sit in one row underneath. */
+function HeroCenter() {
+  const p = hero.sheet.plates;
+  const [active, setActive] = useState(0);
+  const now = useNow();
+  const open = studioOpen(now);
+  return (
+    <section className="v2-hc" id="top">
+      <ol className="v2-hc-ruler" aria-hidden="true">
+        {p.map((pl, i) => (
+          <li key={pl.n} className={i === active ? "is-active" : ""}><span>{pl.n}</span> {pl.name}<i /></li>
+        ))}
+      </ol>
+      <div className="v2-hc-stage">
+        <p className="v2-hc-kicker" data-bp-in>{hero.centerKicker}</p>
+        <h1 className="v2-hc-title">
+          <span className="v2-hc-line is-a" data-bp-in>{hero.centerTitle[0]}</span>
+          <span className="v2-hc-orbit"><StageOrbit onFront={setActive} /></span>
+          <span className="v2-hc-line is-b" data-bp-in>{hero.centerTitle[1]}</span>
+        </h1>
+      </div>
+      <div className="v2-hc-foot">
+        <p className="v2-hc-sub" data-bp-in>{hero.bpSub}</p>
+        <div className="v2-hc-actions" data-bp-in>
+          <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
+          <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
+        </div>
+        <dl className="v2-hc-info" data-bp-in>
+          <div><dt>Status</dt><dd suppressHydrationWarning><i className={`v2-status${open ? " is-open" : ""}`} />{open === null ? "—" : open ? "Open, at our desks" : "Closed, back at 09:00"}</dd></div>
+          <div><dt>Reply</dt><dd>{hero.sheet.reply}</dd></div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 /* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
    walks through the layers and follows the pointer. The bottom row is live studio information. */
 function HeroBoard({ stage = "sheet" }: { stage?: string }) {
@@ -694,6 +732,7 @@ function HeroHours() {
 }
 
 export function Hero({ variant }: { variant: string }) {
+  if (variant === "center") return <HeroCenter />;
   if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;

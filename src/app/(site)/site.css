@@ -1042,3 +1042,51 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2-tile.is-fig { flex: 0 0 33.34%; }
   .v2-tile-label { font-size: 8px; }
 }
+
+/* ---------- Hero "center": the orbit in the middle, the headline split around it ---------- */
+.v2-hc { display: flex; flex-direction: column; min-height: 100svh; padding-top: 64px; background: #fff; color: var(--ink); border-bottom: 1px solid var(--bp-line); --hairline-plate: #fff; }
+.v2-hc p, .v2-hc h1, .v2-hc dl, .v2-hc dd, .v2-hc ol { margin: 0; }
+/* Ruler of the steps: ticks like the preloader's, the step at the front of the orbit lit. */
+.v2-hc-ruler { list-style: none; padding: 0 var(--pad); display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--bp-line); }
+.v2-hc-ruler li {
+  position: relative; padding: 12px 0 18px 10px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #b0b0b0; transition: color 0.4s;
+  background: repeating-linear-gradient(to right, #d4d4d4 0 1px, transparent 1px 5%) left bottom / 100% 6px no-repeat;
+  border-left: 1px solid #cfcfcf;
+}
+.v2-hc-ruler li:last-child { border-right: 1px solid #cfcfcf; }
+.v2-hc-ruler span { color: inherit; margin-right: 4px; }
+.v2-hc-ruler i { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%); transform: scaleX(0); transform-origin: left; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-hc-ruler li.is-active { color: var(--ink); }
+.v2-hc-ruler li.is-active i { transform: scaleX(1); }
+
+.v2-hc-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 28px var(--pad) 8px; background: radial-gradient(circle, #e4e4e4 1px, transparent 1.3px) 0 0 / 22px 22px; }
+.v2-hc-kicker { position: absolute; right: var(--pad); top: 34px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; }
+.v2-hc-title { display: flex; flex-direction: column; font-family: var(--display); font-weight: 500; font-size: clamp(44px, 6.4vw, 104px); line-height: 0.92; letter-spacing: -0.05em; }
+.v2-hc-line { position: relative; z-index: 4; display: block; background: none; }
+.v2-hc-line.is-a { align-self: flex-start; }
+.v2-hc-line.is-b { align-self: flex-end; }
+.v2-hc-orbit { display: grid; place-items: center; margin: -7.5vw 0 -3.2vw; pointer-events: auto; }
+.v2-hc .v2-orbit { width: min(600px, 46vw); }
+.v2-hc .v2-orbit-center p { font-family: var(--font); font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 500; }
+
+/* One row underneath: what we do, the two buttons, and the live studio details. */
+.v2-hc-foot { display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr); align-items: center; gap: 40px; padding: 22px var(--pad) 26px; border-top: 1px solid var(--bp-line); }
+.v2-hc-sub { max-width: 34em; font-size: 15px; line-height: 1.5; color: #2a2a2a; }
+.v2-hc-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.v2-hc-actions .v2-btn2 { height: 44px; font-size: 15px; padding: 0 18px; justify-content: center; }
+.v2-hc-info { display: grid; grid-template-columns: 1fr 1fr; justify-self: end; gap: 28px; }
+.v2-hc-info dt { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #9a9a9a; }
+.v2-hc-info dd { margin-top: 6px !important; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .v2-hc-ruler { padding: 0; }
+  .v2-hc-ruler li { padding: 10px 0 16px 8px; font-size: 9px; }
+  .v2-hc-ruler span { display: block; }
+  .v2-hc-stage { padding-top: 40px; }
+  .v2-hc-kicker { position: static; margin-bottom: 14px !important; }
+  .v2-hc-title { font-size: clamp(40px, 12.5vw, 64px); }
+  .v2-hc-orbit { margin: -4px -8px; }
+  .v2-hc .v2-orbit { width: 100%; }
+  .v2-hc-foot { grid-template-columns: 1fr; gap: 20px; }
+  .v2-hc-info { justify-self: start; }
+}

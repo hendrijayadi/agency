@@ -15,6 +15,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
+    { id: "center", label: "Orbit di tengah (original)" },
     { id: "orbit", label: "Papan garis + orbit berputar" },
     { id: "sheet", label: "Papan garis + lapisan terurai" },
     { id: "belt", label: "Papan garis + ban berjalan" },
@@ -75,13 +76,13 @@ export const DEFAULTS: SiteConfig = {
 
 export function encode(c: SiteConfig) {
   const s = c.sections.map((x) => `${x.id}.${+x.on}.${x.variant || "-"}`).join(",");
-  return `v8&s=${s}&nv=${c.nav}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
+  return `v9&s=${s}&nv=${c.nav}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
 }
 
 export function decode(hash: string): SiteConfig | null {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
   // Links saved before the original heroes carry an older marker and fall back to the defaults.
-  if (!p.has("v8") || !p.get("s")) return null;
+  if (!p.has("v9") || !p.get("s")) return null;
   const sections: Section[] = [];
   for (const part of p.get("s")!.split(",")) {
     const [id, on, variant] = part.split(".") as [SectionId, string, string];

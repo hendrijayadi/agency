@@ -42,7 +42,7 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
     });
 
     // Board hero: tiles and copy come in, the traces draw out, then the drawing's plates come apart.
-    const bp = root.querySelector<HTMLElement>(".v2-bp");
+    const bp = root.querySelector<HTMLElement>(".v2-bp, .v2-hc");
     if (bp) {
       const plates = Array.from(bp.querySelectorAll<SVGGElement>("[data-plate]"));
       const rails = Array.from(bp.querySelectorAll<SVGLineElement>("[data-rail]"));
