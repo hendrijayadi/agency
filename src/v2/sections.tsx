@@ -552,40 +552,73 @@ function TileStrip({ tiles, active, where }: { tiles: Tile[]; active: number; wh
   );
 }
 
-/* Hero "center": the orbit is the hero. The headline is split around it, a ruler of the four
-   steps runs under the nav and lights the step at the front, and the copy and live studio
-   details sit in one row underneath. */
-function HeroCenter() {
+/* Hero "center": the orbit in the middle of the page, in four layouts.
+   strip   — tile strips above and below; copy on the left, the steps on the right.
+   stack   — headline centred above the orbit, copy and buttons centred below.
+   corners — the orbit large; kicker, status, headline and buttons in the four corners.
+   frame   — headline and buttons in one row, the orbit in a frame with the steps as its header. */
+function HeroCenter({ layout }: { layout: "strip" | "stack" | "corners" | "frame" }) {
   const p = hero.sheet.plates;
   const [active, setActive] = useState(0);
   const now = useNow();
   const open = studioOpen(now);
+  const title = <h1 className="v2-hc-title" data-bp-in>{hero.centerTitle.join(" ")}</h1>;
+  const kicker = <p className="v2-hc-kicker" data-bp-in>{hero.centerKicker}</p>;
+  const sub = <p className="v2-hc-sub" data-bp-in>{hero.bpSub}</p>;
+  const actions = (
+    <div className="v2-hc-actions" data-bp-in>
+      <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
+      <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
+    </div>
+  );
+  const info = (
+    <dl className="v2-hc-info" data-bp-in>
+      <div><dt>Status</dt><dd suppressHydrationWarning><i className={`v2-status${open ? " is-open" : ""}`} />{open === null ? "—" : open ? "Open, at our desks" : "Closed, back at 09:00"}</dd></div>
+      <div><dt>Reply</dt><dd>{hero.sheet.reply}</dd></div>
+    </dl>
+  );
+  const steps = (
+    <ol className="v2-hc-steps" aria-hidden="true">
+      {p.map((pl, i) => <li key={pl.n} className={i === active ? "is-active" : ""}><span>{pl.n}</span>{pl.name}<i /></li>)}
+    </ol>
+  );
+  const orbit = <div className="v2-hc-orbit"><StageOrbit onFront={setActive} /></div>;
   return (
-    <section className="v2-hc" id="top">
-      <ol className="v2-hc-ruler" aria-hidden="true">
-        {p.map((pl, i) => (
-          <li key={pl.n} className={i === active ? "is-active" : ""}><span>{pl.n}</span> {pl.name}<i /></li>
-        ))}
-      </ol>
-      <div className="v2-hc-stage">
-        <p className="v2-hc-kicker" data-bp-in>{hero.centerKicker}</p>
-        <h1 className="v2-hc-title">
-          <span className="v2-hc-line is-a" data-bp-in>{hero.centerTitle[0]}</span>
-          <span className="v2-hc-orbit"><StageOrbit onFront={setActive} /></span>
-          <span className="v2-hc-line is-b" data-bp-in>{hero.centerTitle[1]}</span>
-        </h1>
-      </div>
-      <div className="v2-hc-foot">
-        <p className="v2-hc-sub" data-bp-in>{hero.bpSub}</p>
-        <div className="v2-hc-actions" data-bp-in>
-          <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
-          <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
+    <section className={`v2-hc v2-hc-${layout}`} id="top">
+      {layout === "strip" && (
+        <>
+          <TileStrip tiles={TILES_TOP} active={active} where="top" />
+          <div className="v2-hc-main">
+            <div className="v2-hc-left">{kicker}{title}{sub}{actions}</div>
+            {orbit}
+            <div className="v2-hc-right">{steps}{info}</div>
+          </div>
+          <TileStrip tiles={TILES_BOTTOM} active={active} where="bottom" />
+        </>
+      )}
+      {layout === "stack" && (
+        <div className="v2-hc-main">
+          {kicker}{title}{orbit}{sub}{actions}
+          <div className="v2-hc-base">{steps}{info}</div>
         </div>
-        <dl className="v2-hc-info" data-bp-in>
-          <div><dt>Status</dt><dd suppressHydrationWarning><i className={`v2-status${open ? " is-open" : ""}`} />{open === null ? "—" : open ? "Open, at our desks" : "Closed, back at 09:00"}</dd></div>
-          <div><dt>Reply</dt><dd>{hero.sheet.reply}</dd></div>
-        </dl>
-      </div>
+      )}
+      {layout === "corners" && (
+        <div className="v2-hc-main">
+          <i className="v2-hc-mark" /><i className="v2-hc-mark" /><i className="v2-hc-mark" /><i className="v2-hc-mark" />
+          <div className="v2-hc-tl">{kicker}{steps}</div>
+          <div className="v2-hc-tr">{info}</div>
+          {orbit}
+          <div className="v2-hc-bl">{title}{sub}</div>
+          <div className="v2-hc-br">{actions}</div>
+        </div>
+      )}
+      {layout === "frame" && (
+        <div className="v2-hc-main">
+          <div className="v2-hc-head"><div>{kicker}{title}</div>{actions}</div>
+          <div className="v2-hc-frame">{steps}{orbit}</div>
+          <div className="v2-hc-foot">{sub}{info}</div>
+        </div>
+      )}
     </section>
   );
 }
@@ -732,7 +765,9 @@ function HeroHours() {
 }
 
 export function Hero({ variant }: { variant: string }) {
-  if (variant === "center") return <HeroCenter />;
+  if (variant === "c-strip" || variant === "c-stack" || variant === "c-corners" || variant === "c-frame") {
+    return <HeroCenter layout={variant.slice(2) as "strip" | "stack" | "corners" | "frame"} />;
+  }
   if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;
