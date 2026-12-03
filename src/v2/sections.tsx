@@ -488,6 +488,93 @@ function StageOrbit({ onFront }: { onFront?: (d: number) => void }) {
   );
 }
 
+// Orbit "dial": a big instrument wheel rising from the floor of the stage. It turns one notch at a
+// time and the figure that reaches the needle at the top is read out in the middle; hover pauses it,
+// a click turns any figure to the needle.
+const DIAL_TICKS = Array.from({ length: 120 }, (_, i) => i * 3);
+function StageDial({ onFront }: { onFront?: (d: number) => void }) {
+  const p = hero.sheet.plates;
+  const box = useRef<HTMLDivElement>(null);
+  const deg = useRef<HTMLSpanElement>(null);
+  const goTo = useRef<(k: number) => void>(() => {});
+  const [front, setFront] = useState(0);
+  const report = useRef(onFront);
+  useEffect(() => { report.current = onFront; }, [onFront]);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const rotor = el.querySelector<HTMLElement>(".v2-dial-rotor")!;
+    const items = Array.from(el.querySelectorAll<HTMLElement>("[data-dial]"));
+    const n = items.length, step = 360 / n;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let a = 0, target = 0, raf = 0, last = -1, paused = false;
+    const place = () => {
+      rotor.style.transform = `translate(-50%, -50%) rotate(${a.toFixed(3)}deg)`;
+      items.forEach((it, k) => {
+        const t = ((k * step + a) * Math.PI) / 180;
+        const up = Math.max(0, Math.cos(t));
+        const sc = 0.62 + 0.5 * up ** 4;
+        it.style.transform = `translate(-50%, -50%) translate(${(Math.sin(t) * 50).toFixed(2)}cqw, ${(-Math.cos(t) * 50).toFixed(2)}cqw) scale(${sc.toFixed(3)})`;
+        it.style.opacity = (0.25 + 0.75 * up ** 2).toFixed(3);
+      });
+      const k = (((Math.round(-a / step)) % n) + n) % n;
+      if (deg.current) deg.current.textContent = String(Math.round(((-a % 360) + 360) % 360)).padStart(3, "0");
+      if (k !== last) { last = k; setFront(k); report.current?.(ORBIT[k].d); }
+    };
+    const loop = () => { a += (target - a) * 0.075; place(); raf = requestAnimationFrame(loop); };
+    goTo.current = (k: number) => {
+      const cur = -target / step;
+      let d = ((k - cur) % n + n) % n; if (d > n / 2) d -= n;
+      target -= d * step;
+      if (still) { a = target; place(); }
+    };
+    const id = still ? 0 : window.setInterval(() => { if (!paused) target -= step; }, 3000);
+    const enter = () => { paused = true; }, leave = () => { paused = false; };
+    place();
+    if (!still) raf = requestAnimationFrame(loop);
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointerleave", leave);
+    return () => { cancelAnimationFrame(raf); clearInterval(id); el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); };
+  }, []);
+  return (
+    <div className="v2-dial" ref={box}>
+      <div className="v2-dial-rotor" aria-hidden="true">
+        <svg viewBox="-100 -100 200 200">
+          <circle className="v2-dial-disc" r="100" />
+          {DIAL_TICKS.map((t) => (
+            <line key={t} className={t % 45 === 0 ? "is-major" : t % 15 === 0 ? "is-mid" : ""} x1="0" y1={t % 45 === 0 ? -87 : t % 15 === 0 ? -90 : -92.5} x2="0" y2="-95" transform={`rotate(${t})`} />
+          ))}
+          {ORBIT.map((_, k) => (
+            <text key={k} className="v2-dial-num" x="0" y="-79" transform={`rotate(${k * 45})`}>{`F.${String(k + 1).padStart(2, "0")}`}</text>
+          ))}
+          <circle className="v2-dial-track" r="100" />
+          <circle className="v2-dial-inner" r="74" />
+        </svg>
+      </div>
+      <svg className="v2-dial-spin" viewBox="-100 -100 200 200" aria-hidden="true">
+        <circle r="64" />
+        <circle className="v2-dial-dot" cx="0" cy="64" r="1.3" />
+      </svg>
+      <svg className="v2-dial-window" viewBox="-100 -100 200 200" aria-hidden="true">
+        <defs><linearGradient id="v2-dial-grad" x1="0" x2="1"><stop offset="0" stopColor="#ff8a1f" /><stop offset=".5" stopColor="#ff4d8d" /><stop offset="1" stopColor="#b86bff" /></linearGradient></defs>
+        <path d={`M ${(-74 * Math.sin(Math.PI / 8)).toFixed(2)} ${(-74 * Math.cos(Math.PI / 8)).toFixed(2)} A 74 74 0 0 1 ${(74 * Math.sin(Math.PI / 8)).toFixed(2)} ${(-74 * Math.cos(Math.PI / 8)).toFixed(2)}`} />
+      </svg>
+      <span className="v2-dial-needle" aria-hidden="true" />
+      <div className="v2-dial-read">
+        <p className="v2-dial-deg"><span ref={deg}>000</span>°</p>
+        {p.map((pl, i) => (
+          <p key={pl.n} className={`v2-dial-step${i === ORBIT[front].d ? " is-active" : ""}`}><span>{pl.n}</span>{pl.name}<small>{pl.note}</small></p>
+        ))}
+      </div>
+      {ORBIT.map(({ Fig, d }, k) => (
+        <button key={k} type="button" className={`v2-dial-item${k === front ? " is-active" : ""}`} data-dial onClick={() => goTo.current(k)} aria-label={`Turn to ${p[d].name}`}>
+          <Fig intensity={0.5} play={k === front} label="" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // Version 5: one belt per step, running in turns left and right; the active belt is lit, hover holds it.
 function StageBelt({ active, onPick }: { active: number; onPick: (i: number) => void }) {
   const p = hero.sheet.plates;
@@ -665,7 +752,7 @@ function HeroBoard({ stage = "sheet", flip = false, belt = false }: { stage?: st
 
   // Without a pointer on it, the highlight walks through the layers.
   useEffect(() => {
-    if (hovering || stage === "orbit") return;
+    if (hovering || stage === "orbit" || stage === "dial") return;
     const id = setInterval(() => setActive((a) => (a + 1) % p.length), 2600);
     return () => clearInterval(id);
   }, [hovering, p.length, stage]);
@@ -694,6 +781,7 @@ function HeroBoard({ stage = "sheet", flip = false, belt = false }: { stage?: st
           ) : stage === "matrix" ? <StageMatrix active={active} onPick={pick} />
             : stage === "focus" ? <StageFocus active={active} onPick={pick} />
             : stage === "orbit" ? <StageOrbit onFront={setActive} />
+            : stage === "dial" ? <StageDial onFront={setActive} />
             : stage === "belt" ? <StageBelt active={active} onPick={pick} />
             : stage === "numeral" ? <StageNumeral active={active} onPick={pick} />
             : <StagePath active={active} onPick={pick} />}
@@ -803,6 +891,7 @@ export function Hero({ variant }: { variant: string }) {
   }
   if (variant === "orbit-r") return <HeroBoard stage="orbit" flip />;
   if (variant === "orbit-rb") return <HeroBoard stage="orbit" belt />;
+  if (variant === "orbit-dial") return <HeroBoard stage="dial" belt />;
   if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;

@@ -67,7 +67,7 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
         sweepIn(Array.from(bp.querySelectorAll<HTMLElement>("[data-sweep]")));
         gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
         gsap.from(bp.querySelectorAll(".v2-bp-cells-bottom > div, .v2-strip-cell"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05 });
-        const stageIn = bp.querySelector(".v2-matrix, .v2-focus, .v2-path, .v2-orbit, .v2-belt, .v2-num");
+        const stageIn = bp.querySelector(".v2-matrix, .v2-focus, .v2-path, .v2-orbit, .v2-dial, .v2-belt, .v2-num");
         if (stageIn) gsap.from(stageIn, { opacity: 0, y: 16, duration: 1, ease: "power3.out", delay: 0.3 });
         if (bp.querySelector(".v2-bp-board")) gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
         gsap.to(open, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9 });

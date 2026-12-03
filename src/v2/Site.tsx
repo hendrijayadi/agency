@@ -12,7 +12,7 @@ const STORE = "agency-v11";
 
 function renderSection(s: Section, motion: boolean) {
   switch (s.id) {
-    case "hero": return <Hero variant={motion || ["c-strip", "c-stack", "c-corners", "c-frame", "orbit-r", "orbit-rb", "sheet", "orbit", "belt", "numeral", "matrix", "focus", "path", "hours", "chips"].includes(s.variant) ? s.variant : "still"} />;
+    case "hero": return <Hero variant={motion || ["c-strip", "c-stack", "c-corners", "c-frame", "orbit-r", "orbit-rb", "orbit-dial", "sheet", "orbit", "belt", "numeral", "matrix", "focus", "path", "hours", "chips"].includes(s.variant) ? s.variant : "still"} />;
     case "intro": return <Intro />;
     case "work": return <Work variant={s.variant} />;
     case "services": return <Services variant={s.variant} />;
