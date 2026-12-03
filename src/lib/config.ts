@@ -24,6 +24,8 @@ export const REFS = {
   chaosmos: { name: "Chaosmos Studio", url: "https://chaosmos.studio/" },
   helloworld: { name: "Hello World Studio", url: "https://www.hello-world.studio/" },
   montreal: { name: "PP Neue Montreal", url: "https://www.a1.gallery/website/pp-neue-montreal" },
+  siman: { name: "Siman Li", url: "https://www.siman.li/" },
+  quynh: { name: "Quynh", url: "https://quynh.moe/" },
 } satisfies Record<string, Ref>;
 
 // Animation names shown in the panel.
@@ -41,6 +43,10 @@ export const ANIM_LABELS: Record<string, string> = {
   "fade-up": "Muncul pelan dari bawah",
   marquee: "Berjalan (marquee)",
   pinned: "Judul diam, isi bergerak (pinned)",
+  chapters: "Judul berganti per bab (scroll)",
+  "project-swap": "Gambar proyek bergantian (scroll)",
+  "draw-cover": "Garis tergambar + panel gelap menutup",
+  "split-stream": "Kolom kiri diam, gambar mengalir",
 };
 
 export const SECTIONS: SectionDef[] = [
@@ -48,6 +54,10 @@ export const SECTIONS: SectionDef[] = [
     id: "hero",
     label: "Hero",
     variants: [
+      { id: "cinema", label: "Rekomendasi 1: Sinematik layar penuh", ref: REFS.loam, anims: ["chapters", "none"] },
+      { id: "showcase", label: "Rekomendasi 2: Karya sebagai hero", ref: REFS.dsgn, anims: ["project-swap", "none"] },
+      { id: "drawn", label: "Rekomendasi 3: Sapaan + gambar garis", ref: REFS.siman, anims: ["draw-cover", "lines-up", "none"] },
+      { id: "split", label: "Rekomendasi 4: Layar terbelah + jam studio", ref: REFS.quynh, anims: ["split-stream", "none"] },
       { id: "arch", label: "Pernyataan + jendela lengkung", ref: REFS.era, anims: ["arch-expand", "lines-up", "none"] },
       { id: "float", label: "Judul besar + foto melayang", ref: REFS.vander, anims: ["parallax", "lines-up", "none"] },
       { id: "wordmark", label: "Logo raksasa + tagline", ref: REFS.awe, anims: ["letters-rise", "lines-up", "none"] },

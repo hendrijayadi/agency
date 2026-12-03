@@ -147,6 +147,68 @@ export function runAnimations(root: HTMLElement): () => void {
           });
           break;
 
+        case "chapters": {
+          const chs = Array.from(sec.querySelectorAll<HTMLElement>("[data-ch]"));
+          const dots = Array.from(sec.querySelectorAll<HTMLElement>("[data-dot]"));
+          const set = (i: number) => {
+            chs.forEach((c, j) => c.classList.toggle("is-on", j === i));
+            dots.forEach((d, j) => d.classList.toggle("is-on", j <= i));
+          };
+          chs.forEach((c) => c.classList.remove("is-on"));
+          requestAnimationFrame(() => requestAnimationFrame(() => set(0)));
+          gsap.fromTo(sec.querySelector(".cin-bg"), { scale: 1.18 }, { scale: 1, ease: "none",
+            scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: true } });
+          ScrollTrigger.create({ trigger: sec, start: "top top", end: "bottom bottom",
+            onUpdate: (st) => set(Math.min(chs.length - 1, Math.floor(st.progress * chs.length * 0.999))) });
+          break;
+        }
+
+        case "project-swap": {
+          const layers = Array.from(sec.querySelectorAll<HTMLElement>(".sc-proj"));
+          const titles = Array.from(sec.querySelectorAll<HTMLElement>("[data-sct]"));
+          const num = sec.querySelector<HTMLElement>("[data-sc-n]");
+          let cur = -1;
+          const set = (i: number) => {
+            if (i === cur) return; cur = i;
+            titles.forEach((t, j) => t.classList.toggle("is-on", j === i));
+            if (num) num.textContent = String(i).padStart(2, "0");
+          };
+          titles.forEach((t) => t.classList.remove("is-on"));
+          requestAnimationFrame(() => requestAnimationFrame(() => set(0)));
+          const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: true,
+            onUpdate: (st) => set(Math.min(layers.length, Math.round(st.progress * layers.length))) } });
+          layers.forEach((l) => {
+            tl.fromTo(l, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none" });
+          });
+          break;
+        }
+
+        case "draw-cover": {
+          sec.querySelectorAll<SVGGeometryElement>(".dr-art path, .dr-art rect, .dr-art line, .dr-art circle").forEach((el, i) => {
+            const len = el.getTotalLength();
+            gsap.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", delay: 0.2 + i * 0.06 });
+          });
+          sec.querySelectorAll<HTMLElement>("[data-lines]").forEach((el) => {
+            splitWords(el);
+            gsap.from(el.querySelectorAll(".wi"), { yPercent: 110, duration: 1, ease: "power4.out", stagger: 0.05 });
+          });
+          gsap.to(sec.querySelector(".dr-top"), { scale: 0.94, opacity: 0.4, ease: "none",
+            scrollTrigger: { trigger: sec.querySelector("[data-cover]"), start: "top bottom", end: "top top", scrub: true } });
+          break;
+        }
+
+        case "split-stream": {
+          sec.querySelectorAll<HTMLElement>("[data-lines]").forEach((el) => {
+            splitWords(el);
+            gsap.from(el.querySelectorAll(".wi"), { yPercent: 110, duration: 1, ease: "power4.out", stagger: 0.05 });
+          });
+          sec.querySelectorAll<HTMLElement>("[data-sp]").forEach((el) => {
+            gsap.fromTo(el.querySelector(".ph"), { scale: 0.86 }, { scale: 1, ease: "none",
+              scrollTrigger: { trigger: el, start: "top bottom", end: "center center", scrub: true } });
+          });
+          break;
+        }
+
         case "pinned":
           sec.classList.add("is-pinned");
           break;

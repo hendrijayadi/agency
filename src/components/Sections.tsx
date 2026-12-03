@@ -1,7 +1,30 @@
 // Wireframe sections. Grey boxes stand in for images; text is placeholder copy.
 // Animations are applied by lib/animate.ts using the data-* hooks below.
 
+import { useEffect, useState } from "react";
 import type { SectionState } from "@/lib/config";
+
+// DRAFT: the studio's own time zone.
+const STUDIO_TZ = "Asia/Makassar";
+const STUDIO_TZ_LABEL = "GMT+8";
+
+function Clock() {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: STUDIO_TZ });
+    const tick = () => setNow(fmt.format(new Date()));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <span className="clock" suppressHydrationWarning>{now || "00:00:00"}</span>;
+}
+
+const chapters = [
+  { title: "Design and code,\nunder one roof.", text: "A small studio for founders and product teams." },
+  { title: "Brands people\nremember.", text: "Identity, naming and visual systems." },
+  { title: "Products that\nship and scale.", text: "Interface design and engineering, web and mobile." },
+];
 
 function Ph({ label, className = "", speed }: { label: string; className?: string; speed?: number }) {
   return (
@@ -36,6 +59,120 @@ export function Section({ s }: { s: SectionState }) {
   const common = { "data-anim": s.anim, "data-section": s.id, id: s.id } as const;
 
   switch (`${s.id}:${s.variant}`) {
+    case "hero:cinema":
+      return (
+        <section {...common} className="sec hero-cinema" data-cinema>
+          <div className="cin-stage">
+            <Ph label="Showreel / video layar penuh" className="cin-bg" />
+            <div className="cin-shade" />
+            <div className="wrap cin-copy">
+              {chapters.map((c, i) => (
+                <div key={i} className={`cin-ch ${i === 0 ? "is-on" : ""}`} data-ch>
+                  <h1 className="display">{c.title.split("\n").map((l, j) => <span key={j} className="cin-l"><span>{l}</span></span>)}</h1>
+                  <p className="sub">{c.text}</p>
+                </div>
+              ))}
+              <div className="cin-foot">
+                <div><strong>Brand</strong><span>Identity and systems</span></div>
+                <div><strong>Product</strong><span>Web and mobile design</span></div>
+                <div><strong>Engineering</strong><span>Sites, apps, platforms</span></div>
+                <a className="btn btn-light" href="#footer">Book an intro call</a>
+              </div>
+              <div className="cin-progress" aria-hidden="true">{chapters.map((_, i) => <i key={i} data-dot />)}</div>
+            </div>
+          </div>
+        </section>
+      );
+    case "hero:showcase":
+      return (
+        <section {...common} className="sec hero-showcase" data-showcase>
+          <div className="sc-stage">
+            <Ph label="Foto suasana studio" className="sc-layer" />
+            {projects.slice(0, 3).map((p) => (
+              <Ph key={p.name} label={`Gambar ${p.name}`} className="sc-layer sc-proj" />
+            ))}
+            <div className="sc-shade" />
+            <div className="sc-titles">
+              <h1 className="sc-t is-on" data-sct>Design and code for<br />products that matter</h1>
+              {projects.slice(0, 3).map((p) => (
+                <div key={p.name} className="sc-t" data-sct><span className="sc-name">{p.name}</span><span className="sc-tag">{p.tag}</span></div>
+              ))}
+            </div>
+            <div className="wrap sc-foot">
+              <span>hello@studio.com</span>
+              <span>Scroll to see the work</span>
+              <span className="sc-count"><b data-sc-n>00</b> / 03</span>
+            </div>
+          </div>
+        </section>
+      );
+    case "hero:drawn":
+      return (
+        <section {...common} className="sec hero-drawn" data-drawn>
+          <div className="dr-top">
+            <div className="wrap dr-meta">
+              <span>Studio name</span>
+              <span>Brand, product and engineering</span>
+              <span>Available for new projects</span>
+            </div>
+            <div className="wrap">
+              <h1 className="dr-title" data-lines>Hi, we&apos;re a studio<br />that designs and builds.</h1>
+            </div>
+            <svg className="dr-art" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <path d="M0 360 C 180 300 300 330 420 300 S 700 220 860 260 1180 330 1440 280" />
+              <path d="M0 400 C 240 360 420 390 640 350 S 1000 330 1440 370" />
+              <rect x="180" y="150" width="300" height="190" rx="10" />
+              <line x1="180" y1="180" x2="480" y2="180" />
+              <rect x="205" y="200" width="120" height="14" rx="7" />
+              <rect x="205" y="226" width="200" height="8" rx="4" />
+              <rect x="205" y="244" width="170" height="8" rx="4" />
+              <rect x="205" y="276" width="90" height="34" rx="17" />
+              <rect x="980" y="110" width="150" height="270" rx="22" />
+              <rect x="1000" y="150" width="110" height="70" rx="8" />
+              <line x1="1000" y1="244" x2="1110" y2="244" />
+              <line x1="1000" y1="262" x2="1080" y2="262" />
+              <circle cx="760" cy="170" r="56" />
+              <path d="M720 170 A40 40 0 0 1 800 170" />
+              <line x1="560" y1="80" x2="560" y2="330" className="dr-guide" />
+              <line x1="80" y1="150" x2="1360" y2="150" className="dr-guide" />
+            </svg>
+          </div>
+          <div className="dr-cover" data-cover>
+            <div className="wrap dr-cover-in">
+              <p className="statement">We design brands and digital products for founders and teams worldwide, then build them with the same people.</p>
+              <ul className="dr-list">
+                {projects.map((p) => <li key={p.name}><span>{p.name}</span><span>{p.tag}</span></li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+      );
+    case "hero:split":
+      return (
+        <section {...common} className="sec hero-split" data-split>
+          <div className="sp-left">
+            <div className="sp-left-in">
+              <span className="logo">Studio</span>
+              <div className="sp-clock">
+                <Clock />
+                <span>Studio time, {STUDIO_TZ_LABEL}. We overlap with Europe, Asia and Australia.</span>
+              </div>
+              <div>
+                <h1 className="display md" data-lines>Design and engineering for product teams.</h1>
+                <a className="btn" href="#footer">Book an intro call</a>
+              </div>
+            </div>
+          </div>
+          <div className="sp-right">
+            {projects.map((p) => (
+              <figure key={p.name} className="sp-item" data-sp>
+                <Ph label={`Gambar ${p.name}`} />
+                <figcaption><strong>{p.name}</strong><span>{p.tag}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      );
     case "hero:arch":
       return (
         <section {...common} className="sec hero hero-arch">
