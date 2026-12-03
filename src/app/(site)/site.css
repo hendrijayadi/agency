@@ -891,3 +891,85 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2 .v2-path-label, .v2 .v2-path-stop.is-right .v2-path-label { position: static; width: auto; text-align: center; font-size: 14px; margin-top: -6px; }
   .v2-path-label small { display: none; }
 }
+
+/* ---------- Board hero, stages 4–6 (orbit, belt, numeral) ---------- */
+.v2-bp-stage[data-stage="orbit"], .v2-bp-stage[data-stage="belt"], .v2-bp-stage[data-stage="numeral"] { --hairline-plate: #fff; }
+.v2-orbit p, .v2-belt p, .v2-num p { margin: 0; }
+
+/* Orbit: a tilted ring; items are placed each frame by StageOrbit (in container-width units). */
+.v2-orbit { position: relative; width: min(760px, 94%); aspect-ratio: 1 / 0.82; container-type: inline-size; }
+.v2-orbit-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateY(0); }
+.v2-orbit-ring ellipse { fill: #fcfcfc; stroke: #cfcfcf; stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+.v2-orbit-ring .is-inner { stroke: #ececec; stroke-dasharray: none; }
+.v2-orbit-ring { top: 0; height: 100%; }
+.v2-orbit-ring, .v2-orbit-center, .v2-orbit-item { --cy: 50%; }
+.v2-orbit-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: 46%; height: 28%; display: grid; place-items: center; text-align: center; pointer-events: none; }
+.v2-orbit-center p { grid-area: 1 / 1; font-size: clamp(26px, 3.4cqw, 34px); line-height: 1.1; letter-spacing: -0.01em; opacity: 0; transform: translateY(8px); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-orbit-center p.is-active { opacity: 1; transform: none; }
+.v2-orbit-center span { display: block; font-size: 13px; color: #9a9a9a; font-variant-numeric: tabular-nums; margin-bottom: 6px; letter-spacing: 0.04em; }
+.v2-orbit-center small { display: block; font-size: 14px; color: #8a8a8a; margin-top: 6px; letter-spacing: 0; }
+.v2-orbit-item { position: absolute; left: 50%; top: 50%; width: 28%; will-change: transform, opacity; }
+.v2-orbit-item::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 4%; height: 2px; border-radius: 2px; background: linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%); opacity: 0; transition: opacity 0.4s; }
+.v2-orbit-item.is-active::after { opacity: 1; }
+
+/* Belt: four rows that run like conveyor belts, faded at both ends. */
+.v2-belt { width: min(760px, 94%); border-top: 1px solid #e8e8e8; }
+.v2-belt-row { display: grid; grid-template-columns: 150px 1fr; align-items: center; border-bottom: 1px solid #e8e8e8; cursor: default; }
+.v2 .v2-belt-label { padding: 0 16px 0 2px; font-size: 18px; line-height: 1.2; color: #9a9a9a; transition: color 0.4s; }
+.v2-belt-label span { display: block; font-size: 12px; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.v2-belt-label small { display: block; font-size: 12px; margin-top: 3px; }
+.v2-belt-track { position: relative; overflow: hidden; border-left: 1px solid #e8e8e8; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.v2-belt-run { display: flex; width: max-content; animation: v2-belt linear infinite; }
+.v2-belt-row.is-rev .v2-belt-run { animation-direction: reverse; }
+.v2-belt-row:hover .v2-belt-run { animation-play-state: paused; }
+@keyframes v2-belt { to { transform: translateX(-50%); } }
+.v2-belt-fig { width: 150px; padding: 10px 8px; opacity: 0.3; transition: opacity 0.5s; }
+.v2-belt-fig + .v2-belt-fig { box-shadow: inset 1px 0 0 #f1f1f1; }
+.v2-belt-row.is-active .v2-belt-fig { opacity: 1; }
+.v2-belt-row.is-active .v2-belt-label { color: var(--ink); }
+.v2-belt-row { position: relative; }
+.v2-belt-row::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 150px; background: linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%); transform: scaleX(0); transform-origin: left; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-belt-row.is-active::after { transform: scaleX(1); }
+
+/* Numeral: the number in hairlines behind, the figure in front, a ruler of the steps under them. */
+.v2-num { position: relative; width: min(740px, 92%); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto; min-height: 560px; }
+.v2-num-big { grid-area: 1 / 1 / 2 / 3; position: relative; overflow: hidden; }
+.v2-num-big span {
+  position: absolute; left: -0.04em; top: 50%; font-size: clamp(220px, 30vw, 400px); font-weight: 650; line-height: 0.8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 1px #cfcfcf; background: repeating-linear-gradient(to bottom, #dcdcdc 0 2px, transparent 2px 7px); -webkit-background-clip: text; background-clip: text;
+  transform: translateY(-10%); opacity: 0; transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.6s;
+}
+.v2-num-big span.is-past { transform: translateY(-110%); }
+.v2-num-big span:not(.is-active):not(.is-past) { transform: translateY(80%); }
+.v2-num-big span.is-active { opacity: 1; transform: translateY(-50%); }
+.v2-num-fig { grid-area: 1 / 1 / 2 / 3; display: grid; place-items: center end; z-index: 1; }
+.v2-num-one { grid-area: 1 / 1; width: 64%; opacity: 0; transform: translateX(24px); transition: opacity 0.6s, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.v2-num-one.is-active { opacity: 1; transform: none; }
+.v2-num-text { grid-column: 1 / -1; display: grid; padding: 18px 0 16px; }
+.v2-num-text p { grid-area: 1 / 1; font-size: 30px; line-height: 1.1; letter-spacing: -0.01em; opacity: 0; transform: translateY(8px); transition: opacity 0.5s, transform 0.6s; }
+.v2-num-text p.is-active { opacity: 1; transform: none; }
+.v2-num-text small { display: block; font-size: 15px; color: #8a8a8a; margin-top: 6px; letter-spacing: 0; }
+.v2-num-ruler { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.v2-num-ruler li { position: relative; padding-top: 22px; font-size: 12px; color: #aaa; font-variant-numeric: tabular-nums; cursor: default;
+  background: repeating-linear-gradient(to right, #cfcfcf 0 1px, transparent 1px 10%) top / 100% 8px no-repeat, linear-gradient(#cfcfcf, #cfcfcf) top / 100% 1px no-repeat; }
+.v2-num-ruler li::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 16px; background: #9a9a9a; }
+.v2-num-ruler i { position: absolute; left: 0; top: -1px; height: 3px; width: 100%; background: linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%); transform: scaleX(0); transform-origin: left; }
+.v2-num-ruler li.is-past i { transform: scaleX(1); }
+.v2-num-ruler li.is-active i { animation: v2-fill 2.6s linear forwards; }
+.v2-num-ruler li.is-active, .v2-num-ruler li.is-past { color: var(--ink); }
+
+@media (max-width: 860px) {
+  .v2-orbit, .v2-belt, .v2-num { width: 100%; }
+  .v2-belt-row { grid-template-columns: 96px 1fr; }
+  .v2 .v2-belt-label { font-size: 15px; }
+  .v2-belt-label small { display: none; }
+  .v2-belt-row::after { width: 96px; }
+  .v2-belt-fig { width: 110px; }
+  .v2-num { min-height: 380px; }
+  .v2-num-big span { font-size: 240px; }
+  .v2-num-one { width: 70%; }
+  .v2-num-text p { font-size: 24px; }
+}
+@media (max-width: 860px) {
+  .v2-bp-stage:not([data-stage="sheet"]) { padding-left: var(--pad); padding-right: var(--pad); }
+}

@@ -16,6 +16,9 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
     { id: "sheet", label: "Papan garis + lapisan terurai" },
+    { id: "orbit", label: "Papan garis + orbit berputar" },
+    { id: "belt", label: "Papan garis + ban berjalan" },
+    { id: "numeral", label: "Papan garis + angka besar bergaris" },
     { id: "matrix", label: "Papan garis + matriks 4 kolom" },
     { id: "focus", label: "Papan garis + satu figur besar" },
     { id: "path", label: "Papan garis + jalur proses" },

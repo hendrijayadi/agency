@@ -2,7 +2,7 @@
 // Small static SVG icons from the Figma file; next/image adds nothing for these.
 /* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Basket, Branches, Cabinet, Dish, Exploded, Keyboard, Laptop, Lockers, Loupe, Patch, Phone, Phosphor, Plot, Rebuild, Riffle, Router, Stack, Terminal, Turntable, Vault, type HairlineProps } from "@lucasmarkes/hairline/react";
 import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
@@ -415,6 +415,108 @@ function StagePath({ active, onPick }: { active: number; onPick: (i: number) => 
   );
 }
 
+// Version 4: figures ride a tilted ring around the step name; the nearest one names the step.
+const ORBIT: { Fig: FigC; d: number }[] = STAGE_FIGS.flatMap((figs, d) => figs.slice(0, 2).map((Fig) => ({ Fig, d })))
+  .sort((a, b) => a.d - b.d).reduce<{ Fig: FigC; d: number }[]>((acc, x, i, arr) => { acc[(i % 2) * 4 + Math.floor(i / 2)] = arr[i]; return acc; }, []);
+function StageOrbit() {
+  const p = hero.sheet.plates;
+  const box = useRef<HTMLDivElement>(null);
+  const [front, setFront] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const items = Array.from(el.querySelectorAll<HTMLElement>("[data-orbit]"));
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let a = 0, v = 0.0035, target = 0.0035, raf = 0, last = -1;
+    const n = items.length;
+    const place = () => {
+      let best = 0, bestDepth = -2;
+      items.forEach((it, k) => {
+        const t = a + (k / n) * Math.PI * 2;
+        const depth = Math.sin(t); // 1 = nearest
+        const sc = 0.6 + 0.55 * (depth + 1) / 2;
+        it.style.transform = `translate(-50%, -50%) translate(${(Math.cos(t) * 39).toFixed(2)}cqw, ${(depth * 17).toFixed(2)}cqw) scale(${sc.toFixed(3)})`;
+        it.style.opacity = (0.3 + 0.7 * ((depth + 1) / 2) ** 1.5).toFixed(3);
+        it.style.zIndex = String(depth > 0 ? 3 : 1);
+        if (depth > bestDepth) { bestDepth = depth; best = k; }
+      });
+      if (best !== last) { last = best; setFront(ORBIT[best].d); }
+    };
+    const loop = () => { v += (target - v) * 0.05; a += v; place(); raf = requestAnimationFrame(loop); };
+    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); target = ((e.clientX - r.left) / r.width - 0.5) * 0.03; };
+    const leave = () => { target = 0.0035; };
+    place();
+    if (!still) raf = requestAnimationFrame(loop);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
+  }, []);
+  return (
+    <div className="v2-orbit" ref={box}>
+      <svg className="v2-orbit-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse cx="50" cy="50" rx="39" ry="20.7" />
+      </svg>
+      <div className="v2-orbit-center">
+        {p.map((pl, i) => (
+          <p key={pl.n} className={i === front ? "is-active" : ""}><span>{pl.n}</span>{pl.name}<small>{pl.note}</small></p>
+        ))}
+      </div>
+      {ORBIT.map(({ Fig, d }, k) => (
+        <div key={k} className={`v2-orbit-item${d === front ? " is-active" : ""}`} data-orbit><Fig intensity={0.5} play={d === front} label="" /></div>
+      ))}
+    </div>
+  );
+}
+
+// Version 5: one belt per step, running in turns left and right; the active belt is lit, hover holds it.
+function StageBelt({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  const p = hero.sheet.plates;
+  return (
+    <div className="v2-belt">
+      {p.map((pl, i) => (
+        <div key={pl.n} className={`v2-belt-row${i === active ? " is-active" : ""}${i % 2 ? " is-rev" : ""}`} onMouseEnter={() => onPick(i)}>
+          <p className="v2-belt-label"><span>{pl.n}</span>{pl.name}<small>{pl.note}</small></p>
+          <div className="v2-belt-track">
+            <div className="v2-belt-run" style={{ animationDuration: `${26 + i * 5}s` }}>
+              {[0, 1].map((rep) => STAGE_FIGS[i].concat(STAGE_FIGS[(i + 1) % 4][2]).map((Fig, j) => (
+                <div key={`${rep}-${j}`} className="v2-belt-fig" aria-hidden={rep === 1 || undefined}><Fig intensity={0.4} label="" /></div>
+              )))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Version 6: the step number drawn huge in hairlines, its figure in front, a ruler counting the steps.
+function StageNumeral({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  const p = hero.sheet.plates;
+  return (
+    <div className="v2-num">
+      <div className="v2-num-big" aria-hidden="true">
+        {p.map((pl, i) => <span key={pl.n} className={i === active ? "is-active" : i < active ? "is-past" : ""}>{pl.n}</span>)}
+      </div>
+      <div className="v2-num-fig">
+        {STAGE_FIGS.map((figs, i) => {
+          const Fig = figs[0];
+          return <div key={i} className={`v2-num-one${i === active ? " is-active" : ""}`}><Fig intensity={0.7} play={i === active} label="" /></div>;
+        })}
+      </div>
+      <div className="v2-num-text">
+        {p.map((pl, i) => <p key={pl.n} className={i === active ? "is-active" : ""}>{pl.name}<small>{pl.note}</small></p>)}
+      </div>
+      <ol className="v2-num-ruler">
+        {p.map((pl, i) => (
+          <li key={pl.n} className={i === active ? "is-active" : i < active ? "is-past" : ""} onMouseEnter={() => onPick(i)}>
+            <i /><span>{pl.n}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
    walks through the layers and follows the pointer. The bottom row is live studio information. */
 function HeroBoard({ stage = "sheet" }: { stage?: string }) {
@@ -453,6 +555,9 @@ function HeroBoard({ stage = "sheet" }: { stage?: string }) {
             </div>
           ) : stage === "matrix" ? <StageMatrix active={active} onPick={pick} />
             : stage === "focus" ? <StageFocus active={active} onPick={pick} />
+            : stage === "orbit" ? <StageOrbit />
+            : stage === "belt" ? <StageBelt active={active} onPick={pick} />
+            : stage === "numeral" ? <StageNumeral active={active} onPick={pick} />
             : <StagePath active={active} onPick={pick} />}
         </div>
       </div>
@@ -552,7 +657,7 @@ function HeroHours() {
 }
 
 export function Hero({ variant }: { variant: string }) {
-  if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path") return <HeroBoard stage={variant} />;
+  if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;
   const still = variant === "still";
