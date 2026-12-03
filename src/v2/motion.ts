@@ -47,20 +47,33 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       const plates = Array.from(bp.querySelectorAll<SVGGElement>("[data-plate]"));
       const rails = Array.from(bp.querySelectorAll<SVGLineElement>("[data-rail]"));
       const shift = bp.querySelector<SVGGElement>("[data-sheet-shift]");
-      const setGap = (gap: number) => {
-        plates.forEach((g, i) => g.setAttribute("transform", `translate(0 ${-i * gap})`));
+      // Plates sit `gap` apart, each bobbing a little on its own beat; the pointer nudges the drawing.
+      const setGap = (gap: number, t = 0, px = 0) => {
+        plates.forEach((g, i) => g.setAttribute("transform", `translate(0 ${(-i * gap + Math.sin(t * 1.4 + i * 0.9) * 4).toFixed(2)})`));
         rails.forEach((l) => l.setAttribute("y2", String(Number(l.getAttribute("y1")) - gap * 3)));
-        shift?.setAttribute("transform", `translate(0 ${(gap * 3) / 2 - 170})`);
+        shift?.setAttribute("transform", `translate(${px.toFixed(2)} ${(gap * 3) / 2 - 170})`);
       };
+      const open = { v: opts.intro ? 0 : 96 };
+      const pointer = { x: 0 };
+      const toX = gsap.quickTo(pointer, "x", { duration: 1.2, ease: "power3" });
       if (opts.intro) {
         gsap.from(bp.querySelectorAll("[data-bp-tile]"), { opacity: 0, duration: 0.8, ease: "power2.out", stagger: { each: 0.04, from: "random" } });
         gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
         gsap.from(bp.querySelectorAll("[data-bp-trace]"), { scaleX: 0, duration: 1.2, ease: "power3.inOut", delay: 0.4 });
         gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
-        const g = { v: 0 };
-        setGap(0);
-        gsap.to(g, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9, onUpdate: () => setGap(g.v) });
+        gsap.to(open, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9 });
       }
+      // Scrolling past the hero pulls the plates further apart.
+      const scroll = { v: 0 };
+      ScrollTrigger.create({ trigger: bp, start: "top top", end: "bottom top", onUpdate: (st) => { scroll.v = st.progress; } });
+      const tick = (time: number) => {
+        const breathe = Math.sin(time * 0.8) * 12 * (open.v / 96);
+        setGap(open.v + breathe + scroll.v * 40, time, pointer.x);
+      };
+      gsap.ticker.add(tick);
+      const lean = (e: MouseEvent) => toX((e.clientX / innerWidth - 0.5) * 24);
+      addEventListener("mousemove", lean);
+      cleanups.push(() => { gsap.ticker.remove(tick); removeEventListener("mousemove", lean); });
       cleanups.push(() => setGap(96));
     }
 

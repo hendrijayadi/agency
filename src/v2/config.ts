@@ -35,10 +35,18 @@ export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]
   ],
 };
 
+export const NAV_VARIANTS = [
+  { id: "bar", label: "Bar putih + dua tombol" },
+  { id: "grid", label: "Bar berpetak garis tipis" },
+  { id: "pill", label: "Kapsul mengambang" },
+  { id: "minimal", label: "Teks saja, warna terbalik" },
+];
+
 export type Section = { id: SectionId; on: boolean; variant: string };
 
 export type SiteConfig = {
   sections: Section[];
+  nav: string;
   smooth: boolean;
   preloader: boolean;
   cursor: boolean;
@@ -51,6 +59,7 @@ const ORDER: SectionId[] = ["hero", "intro", "work", "services", "process", "stu
 export const DEFAULTS: SiteConfig = {
   // Only the hero shows for now; the other sections are switched on one by one in the Atur panel.
   sections: ORDER.map((id) => ({ id, on: id === "hero", variant: VARIANTS[id]?.[0].id ?? "" })),
+  nav: "bar",
   smooth: true,
   preloader: true,
   cursor: true,
@@ -60,7 +69,7 @@ export const DEFAULTS: SiteConfig = {
 
 export function encode(c: SiteConfig) {
   const s = c.sections.map((x) => `${x.id}.${+x.on}.${x.variant || "-"}`).join(",");
-  return `v7&s=${s}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
+  return `v7&s=${s}&nv=${c.nav}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
 }
 
 export function decode(hash: string): SiteConfig | null {
@@ -78,6 +87,7 @@ export function decode(hash: string): SiteConfig | null {
   const sp = Number(p.get("sp"));
   return {
     sections,
+    nav: NAV_VARIANTS.some((v) => v.id === p.get("nv")) ? p.get("nv")! : DEFAULTS.nav,
     smooth: p.get("sm") !== "0",
     preloader: p.get("pl") !== "0",
     cursor: p.get("cu") !== "0",

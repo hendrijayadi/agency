@@ -30,9 +30,9 @@ function Count({ n, word, as: Tag = "h2" }: { n: string; word: string; as?: "h2"
   );
 }
 
-export function Nav() {
+export function Nav({ variant = "bar" }: { variant?: string }) {
   return (
-    <header className="v2-nav">
+    <header className={`v2-nav v2-nav-${variant}`}>
       <a className="v2-logo" href="#top" aria-label={`${studio.name}, back to top`}>
         <span className="v2-logo-mark" aria-hidden="true" />
         {studio.name}
@@ -40,10 +40,14 @@ export function Nav() {
       <nav className="v2-nav-links" aria-label="Main">
         {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
       </nav>
-      <div className="v2-nav-actions">
-        <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
-        <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
-      </div>
+      {variant === "minimal" ? (
+        <a className="v2-nav-cta" href={mail}>{hero.cta} <span aria-hidden="true">↗</span></a>
+      ) : (
+        <div className="v2-nav-actions">
+          <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
+          <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
+        </div>
+      )}
     </header>
   );
 }
@@ -257,7 +261,7 @@ function SheetFigure() {
   const p = hero.sheet.plates;
   const corners: [number, number][] = [[0, 0], [PW, 0], [PW, PD], [0, PD]];
   return (
-    <svg className="v2-sheet-fig" viewBox="-380 -360 830 610" role="img" aria-label="Technical drawing of a product taken apart into four layers: brand, interface, code and launch" data-sheet-fig>
+    <svg className="v2-sheet-fig" viewBox="-392 -360 852 610" role="img" aria-label="Technical drawing of a product taken apart into four layers: brand, interface, code and launch" data-sheet-fig>
       <g data-sheet-shift transform={`translate(0 ${(SHEET_GAP * 3) / 2 - 170})`}>
         {corners.map(([x, y], k) => {
           const [sx, sy] = iso(x, y).split(",").map(Number);
@@ -266,7 +270,7 @@ function SheetFigure() {
         {p.map((pl, i) => {
           const right = i % 2 === 0;
           const [ax, ay] = right ? [PW * ISO, PW * 0.5] : [-PD * ISO, PD * 0.5];
-          const lx = right ? ax + 74 : ax - 74;
+          const lx = right ? ax + 50 : ax - 50;
           return (
             <g key={pl.n} data-plate={i} transform={`translate(0 ${-i * SHEET_GAP})`}>
               <polygon className="v2-sheet-side-r" points={[iso(PW, 0), iso(PW, PD), iso(PW, PD, -PT), iso(PW, 0, -PT)].join(" ")} />

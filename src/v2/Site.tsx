@@ -3,7 +3,7 @@
 // and renders the "Atur" panel for switching sections, layouts and motion.
 import { Fragment, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
-import { DEFAULTS, SECTION_LABELS, VARIANTS, decode, encode, type Section, type SiteConfig } from "./config";
+import { DEFAULTS, NAV_VARIANTS, SECTION_LABELS, VARIANTS, decode, encode, type Section, type SiteConfig } from "./config";
 import { runMotion, gsap, ScrollTrigger } from "./motion";
 import { studio } from "./content";
 import { Closing, Faq, Hero, Intro, Nav, Process, Services, Studio, Work } from "./sections";
@@ -40,7 +40,7 @@ export default function Site() {
     try { saved = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch {}
     const valid = saved?.sections?.length === DEFAULTS.sections.length ? saved : null;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCfg(decode(location.hash) ?? valid ?? DEFAULTS);
+    setCfg(decode(location.hash) ?? (valid ? { ...DEFAULTS, ...valid } : DEFAULTS));
     setReduce(matchMedia("(prefers-reduced-motion: reduce)").matches);
     setReady(true);
   }, []);
@@ -129,6 +129,7 @@ export default function Site() {
   const flash = (t: string) => { setCopied(t); setTimeout(() => setCopied(""), 1800); };
   const summary = () => [
     "Pilihan V2:",
+    `- Nav: ${NAV_VARIANTS.find((v) => v.id === cfg.nav)?.label}`,
     ...cfg.sections.map((s) => {
       const v = VARIANTS[s.id]?.find((x) => x.id === s.variant)?.label;
       return `- ${SECTION_LABELS[s.id]}: ${s.on ? (v ?? "tampil") : "disembunyikan"}`;
@@ -144,7 +145,7 @@ export default function Site() {
           <span className="v2-loader-count"><span data-count>0</span></span>
         </div>
       )}
-      <Nav />
+      <Nav variant={cfg.nav} />
       <main ref={mainRef}>
         {cfg.sections.filter((s) => s.on).map((s) => (
           <Fragment key={`${s.id}-${s.variant}-${motion}`}>{renderSection(s, motion)}</Fragment>
@@ -159,6 +160,12 @@ export default function Site() {
         <aside className="v2-panel" aria-label="Pengaturan tampilan">
           <h2>Atur tampilan</h2>
           <p className="v2-panel-hint">Pilihan tersimpan di browser ini dan di link. Hanya kamu yang melihat panel ini; nanti dihapus sebelum launch.</p>
+          <fieldset>
+            <legend>Nav</legend>
+            <select value={cfg.nav} onChange={(e) => setCfg((c) => ({ ...c, nav: e.target.value }))} aria-label="Versi nav">
+              {NAV_VARIANTS.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+            </select>
+          </fieldset>
           <fieldset>
             <legend>Gerak</legend>
             {([["motion", "Animasi"], ["smooth", "Smooth scroll"], ["preloader", "Preloader (saat reload)"], ["cursor", "Kursor bulat"]] as const).map(([k, l]) => (
