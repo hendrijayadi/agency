@@ -1,33 +1,33 @@
-# Studio website, draft 1
+# Studio website: wireframe lab
 
-Website for a studio that does both design and development, for international clients.
-Direction: the calm clarity of Studio Keffi plus the premium restraint of Awe Studios. The full design plan is in [DESIGN.md](DESIGN.md).
+A grey wireframe of the studio homepage where every section's layout and animation can be switched live, to settle structure and motion before visual design.
+
+Open the site and press **Atur layout & animasi** (bottom right):
+- turn each section on or off, and move it up or down
+- pick a layout and an animation for each section (each layout links to the reference it comes from, from the Notion Reference Library)
+- global switches: smooth scroll (Lenis), preloader, custom cursor, animation speed
+- **Salin ringkasan pilihan** copies your choices as text; **Salin link** copies a link that reopens exactly this setup
+
+Choices are saved in the browser and in the page link (`#s=...`).
 
 ## Run it
 
 ```sh
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # check before deploying
+npm run build
 ```
 
-Deploy: import the repository at vercel.com. No extra settings needed.
-
-## Where things are
+## Files
 
 ```
-src/content/site.ts     all copy (edit text here, not in the components)
-src/app/page.tsx        the page sections
-src/app/globals.css     colours, type and layout
-src/components/Frames.tsx   line drawings standing in for project images
+src/lib/config.ts        sections, layout variants, animation options, references
+src/components/Sections.tsx   the wireframe markup for every variant
+src/lib/animate.ts       GSAP + ScrollTrigger animations, keyed by data-* attributes
+src/components/Lab.tsx   settings panel, preloader, smooth scroll, cursor
+src/app/globals.css      wireframe styling
 ```
 
-## Replace before launch (marked DRAFT in site.ts)
+To add a variant: add it to `SECTIONS` in `config.ts`, add a `case` in `Sections.tsx`, and reuse an existing animation name.
 
-- [ ] Studio name and logo (the name is "Untitled Studio" for now)
-- [ ] Email on your own domain, and a booking link (Cal.com or Calendly)
-- [ ] City and time zone in the first FAQ answer
-- [ ] Real projects in place of the three sample drawings
-- [ ] Check the service lengths and FAQ answers match how you actually work
-
-There are deliberately no testimonials, client logos, stats or awards yet. Add them only once they are real.
+Visitors with "reduce motion" turned on see no animation.
