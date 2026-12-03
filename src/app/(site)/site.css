@@ -616,9 +616,15 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   display: inline-flex; align-items: center; height: 48px; padding: 0 18px; border-radius: 6px; font-size: 17px; font-weight: 450;
   letter-spacing: -0.01em; white-space: nowrap; transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.v2-btn2-dark { background: #111; color: #fff !important; box-shadow: inset 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.2); }
-.v2-btn2-dark:hover { background: #2a2a2a; }
-.v2-btn2-line { background: #fff; color: #111 !important; box-shadow: inset 0 0 0 1px #d6d6d6, 0 1px 2px rgba(0, 0, 0, 0.06); }
+/* Primary button: near-black with a thin orange → pink → violet edge. */
+.v2-btn2-dark {
+  --btn-fill: #0f0f12;
+  border: 2px solid transparent; border-radius: 10px; color: #fff !important; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+              linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%) border-box;
+}
+.v2-btn2-dark:hover { --btn-fill: #1e1e24; }
+.v2-btn2-line { border-radius: 10px; background: #fff; color: #111 !important; box-shadow: inset 0 0 0 1px #d6d6d6, 0 1px 2px rgba(0, 0, 0, 0.06); }
 .v2-btn2-line:hover { box-shadow: inset 0 0 0 1px #9e9e9e, 0 1px 2px rgba(0, 0, 0, 0.06); }
 .v2-btn2-lg { height: 50px; }
 
@@ -754,7 +760,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
 .v2-nav-grid .v2-nav-links a:hover { background: #f6f6f6; }
 .v2-nav-grid .v2-nav-actions { gap: 0; }
 .v2-nav-grid .v2-btn2 { height: 100%; border-radius: 0; box-shadow: none; padding: 0 32px; border-left: 1px solid #e8e8e8; }
-.v2-nav-grid .v2-btn2-dark { order: 2; }
+.v2-nav-grid .v2-btn2-dark { order: 2; border-radius: 0; }
 /* Pill: a floating white capsule. */
 .v2-nav.v2-nav-pill {
   top: 14px; left: 50%; transform: translateX(-50%); width: min(1060px, calc(100% - 28px)); height: 64px; padding: 0 8px 0 24px;
