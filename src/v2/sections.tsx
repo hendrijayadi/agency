@@ -474,8 +474,20 @@ function StageOrbit({ onFront }: { onFront?: (d: number) => void }) {
   return (
     <div className="v2-orbit" ref={box} data-cursor="Spin">
       <svg className="v2-orbit-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="v2-orbit-fill" cx="50%" cy="58%" r="60%">
+            <stop offset="0" stopColor="#fff4f8" /><stop offset=".55" stopColor="#fbfaff" /><stop offset="1" stopColor="#fcfcfc" />
+          </radialGradient>
+          <linearGradient id="v2-orbit-arc" x1="0" x2="1">
+            <stop offset=".22" stopColor="#ff8a1f" stopOpacity="0" /><stop offset=".36" stopColor="#ff8a1f" />
+            <stop offset=".5" stopColor="#ff4d8d" /><stop offset=".64" stopColor="#b86bff" /><stop offset=".78" stopColor="#b86bff" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="v2-orbit-front"><rect x="0" y="56" width="100" height="50" /></clipPath>
+        </defs>
         <ellipse cx="50" cy="50" rx="39" ry="20.7" />
+        <ellipse className="is-front" cx="50" cy="50" rx="39" ry="20.7" clipPath="url(#v2-orbit-front)" />
       </svg>
+      <span className="v2-orbit-glow" aria-hidden="true" />
       <div className="v2-orbit-center">
         {p.map((pl, i) => (
           <p key={pl.n} className={i === front ? "is-active" : ""}><span>{pl.n}</span>{pl.name}<small>{pl.note}</small></p>
