@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
 import { useEffect, useState, type ComponentType } from "react";
-import { Basket, Branches, Cabinet, Dish, Exploded, Keyboard, Laptop, Lockers, Loupe, Patch, Phone, Phosphor, Plot, Riffle, Router, Terminal, Vault, type HairlineProps } from "@lucasmarkes/hairline/react";
+import { Basket, Branches, Keyboard, Laptop, Loupe, Phone, Plot, Riffle, type HairlineProps } from "@lucasmarkes/hairline/react";
 import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
 const mail = `mailto:${studio.email}`;
@@ -40,10 +40,7 @@ export function Nav() {
       <nav className="v2-nav-links" aria-label="Main">
         {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
       </nav>
-      <div className="v2-nav-actions">
-        <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
-        <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
-      </div>
+      <a className="v2-nav-cta" href={mail}>{hero.cta} <span aria-hidden="true">↗</span></a>
     </header>
   );
 }
@@ -204,67 +201,211 @@ function HeroChips() {
   );
 }
 
-/* Hero in the "blueprint" style: a light board of line drawings around the copy.
-   Tiles are drawn with CSS (dots, hatching, traces) and Hairline figures. */
-type Tile = { w: number; kind: "dots" | "hatch" | "lines" | "fig" | "card" | "blank"; Fig?: ComponentType<HairlineProps>; label?: string };
-const TOP_TILES: Tile[] = [
-  { w: 15, kind: "dots" }, { w: 13, kind: "fig", Fig: Patch }, { w: 4, kind: "hatch" }, { w: 11, kind: "fig", Fig: Dish },
-  { w: 3, kind: "lines" }, { w: 13, kind: "fig", Fig: Cabinet }, { w: 9, kind: "fig", Fig: Phosphor },
-  { w: 13, kind: "dots" }, { w: 19, kind: "card", label: `${studio.name} / 2026` },
-];
-const BOTTOM_TILES: Tile[] = [
-  { w: 4, kind: "blank" }, { w: 13, kind: "fig", Fig: Router }, { w: 14, kind: "dots" }, { w: 11, kind: "fig", Fig: Lockers },
-  { w: 2, kind: "hatch" }, { w: 16, kind: "fig", Fig: Terminal }, { w: 17, kind: "fig", Fig: Keyboard }, { w: 8, kind: "fig", Fig: Vault },
-  { w: 15, kind: "dots" },
-];
+/* ---------- Hero "sheet": the product as an exploded technical drawing ---------- */
+// Four plates (brand, interface, code, launch) drawn in isometric projection. They sit
+// apart by SHEET_GAP; motion.ts scrubs that gap while the section is held in place.
+const SHEET_GAP = 96;
+const PW = 260, PD = 180, PT = 10, ISO = 0.866;
+const iso = (x: number, y: number, z = 0) => `${((x - y) * ISO).toFixed(1)},${((x + y) * 0.5 - z).toFixed(1)}`;
+const TOP = "matrix(0.866 0.5 -0.866 0.5 0 0)"; // maps a flat 260 × 180 drawing onto a plate's top face
+const S = { vectorEffect: "non-scaling-stroke" as const };
 
-function TileRow({ tiles, where }: { tiles: Tile[]; where: string }) {
+function PlateArt({ i }: { i: number }) {
+  if (i === 0) return (
+    <g fill="none">
+      <circle cx="78" cy="90" r="42" {...S} />
+      <rect x="140" y="48" width="84" height="84" {...S} />
+      <path d="M78 36v108M24 90h108" strokeDasharray="3 4" {...S} />
+    </g>
+  );
+  if (i === 1) return (
+    <g fill="none">
+      <rect x="18" y="18" width="224" height="20" fill="#050505" {...S} />
+      <rect x="18" y="50" width="104" height="112" {...S} />
+      <path d="M18 128l34-30 26 22 18-14 26 22" {...S} />
+      <rect x="134" y="50" width="50" height="14" rx="7" {...S} />
+      <rect x="190" y="50" width="52" height="14" rx="7" {...S} />
+      <path d="M134 82h108M134 98h86M134 114h100" {...S} />
+      <rect x="134" y="136" width="70" height="26" fill="#050505" {...S} />
+    </g>
+  );
+  if (i === 2) {
+    const rows: [number, number][] = [[0, 70], [14, 120], [28, 90], [28, 136], [14, 60], [0, 40], [14, 104], [28, 80], [42, 120], [28, 64], [14, 50], [0, 36]];
+    return (
+      <g fill="none">
+        <rect x="14" y="14" width="232" height="152" {...S} />
+        {rows.map(([dx, w], k) => <path key={k} d={`M${30 + dx} ${30 + k * 11}h${w}`} strokeWidth={k % 3 === 1 ? 2.4 : 1} {...S} />)}
+      </g>
+    );
+  }
   return (
-    <div className={`v2-bp-row v2-bp-row-${where}`} aria-hidden="true">
-      {tiles.map((t, i) => (
-        <div key={i} className={`v2-bp-tile v2-bp-k-${t.kind}`} style={{ flexGrow: t.w }} data-bp-tile>
-          {t.kind === "fig" && t.Fig && <div className="v2-bp-fig"><t.Fig play intensity={0.5} label="" /></div>}
-          {t.kind === "card" && <div className="v2-bp-card"><span /></div>}
-          {t.label && <span className="v2-bp-label">{t.label}</span>}
-          <i className="v2-bp-pin v2-bp-pin-a" /><i className="v2-bp-pin v2-bp-pin-b" />
-        </div>
-      ))}
-    </div>
+    <g fill="none">
+      <rect x="14" y="14" width="232" height="152" {...S} />
+      <path d="M14 36h232" {...S} />
+      <circle cx="26" cy="25" r="3" fill="#050505" /><circle cx="36" cy="25" r="3" /><circle cx="46" cy="25" r="3" />
+      <circle cx="118" cy="98" r="32" {...S} />
+      <path d="M104 98l10 10 20-22" strokeWidth={2.4} {...S} />
+      <path d="M186 118l0 30 8-8 6 13 5-2-6-13 11 0z" fill="#fff" {...S} />
+    </g>
   );
 }
 
-function HeroBlueprint() {
+function SheetFigure() {
+  const p = hero.sheet.plates;
+  const corners: [number, number][] = [[0, 0], [PW, 0], [PW, PD], [0, PD]];
   return (
-    <section className="v2-bp" id="top">
-      <TileRow tiles={TOP_TILES} where="top" />
-      <div className="v2-bp-main">
-        <div className="v2-bp-copy">
-          <p className="v2-bp-tag" data-bp-in>{hero.tag}</p>
-          <h1 className="v2-bp-title" data-bp-in>{hero.bpTitle}</h1>
-          <p className="v2-bp-sub" data-bp-in>{hero.bpSub}</p>
-          <div className="v2-bp-actions" data-bp-in>
-            <a className="v2-btn2 v2-btn2-dark v2-btn2-lg" href={mail}>{hero.cta}</a>
-            <a className="v2-btn2 v2-btn2-line v2-btn2-lg" href="#work">Our work</a>
-          </div>
-        </div>
-        <div className="v2-bp-stage">
-          <span className="v2-bp-trace v2-bp-trace-l" data-bp-trace /><span className="v2-bp-trace v2-bp-trace-r" data-bp-trace />
-          <span className="v2-bp-port v2-bp-port-l" /><span className="v2-bp-port v2-bp-port-r" />
-          <div className="v2-bp-board">
-            <div className="v2-bp-board-in">
-              <Exploded play intensity={0.7} label="Line drawing of an app window coming apart into its design and code layers" />
+    <svg className="v2-sheet-fig" viewBox="-380 -360 830 610" role="img" aria-label="Technical drawing of a product taken apart into four layers: brand, interface, code and launch" data-sheet-fig>
+      <g data-sheet-shift transform={`translate(0 ${(SHEET_GAP * 3) / 2 - 170})`}>
+        {corners.map(([x, y], k) => {
+          const [sx, sy] = iso(x, y).split(",").map(Number);
+          return <line key={k} x1={sx} y1={sy} x2={sx} y2={sy - SHEET_GAP * 3} data-rail className="v2-sheet-rail" />;
+        })}
+        {p.map((pl, i) => {
+          const right = i % 2 === 0;
+          const [ax, ay] = right ? [PW * ISO, PW * 0.5] : [-PD * ISO, PD * 0.5];
+          const lx = right ? ax + 74 : ax - 74;
+          return (
+            <g key={pl.n} data-plate={i} transform={`translate(0 ${-i * SHEET_GAP})`}>
+              <polygon className="v2-sheet-side-r" points={[iso(PW, 0), iso(PW, PD), iso(PW, PD, -PT), iso(PW, 0, -PT)].join(" ")} />
+              <polygon className="v2-sheet-side-f" points={[iso(0, PD), iso(PW, PD), iso(PW, PD, -PT), iso(0, PD, -PT)].join(" ")} />
+              <polygon className="v2-sheet-top" points={[iso(0, 0), iso(PW, 0), iso(PW, PD), iso(0, PD)].join(" ")} />
+              <g transform={TOP} className="v2-sheet-art"><PlateArt i={i} /></g>
+              <g className="v2-sheet-call" textAnchor={right ? "start" : "end"}>
+                <circle cx={ax} cy={ay} r="2.6" />
+                <line x1={ax} y1={ay} x2={lx} y2={ay} />
+                <text x={right ? lx + 8 : lx - 8} y={ay - 3} className="v2-sheet-call-name">{pl.n} {pl.name}</text>
+                <text x={right ? lx + 8 : lx - 8} y={ay + 13} className="v2-sheet-call-note">{pl.note}</text>
+              </g>
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+
+function HeroSheet() {
+  const now = useNow();
+  const date = now ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(now) : "—";
+  const s = hero.sheet;
+  return (
+    <section className="v2-sheet" id="top" data-sheet>
+      <div className="v2-sheet-sticky">
+        <div className="v2-sheet-frame">
+          <div className="v2-sheet-ref v2-sheet-ref-t" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((n) => <span key={n}>{n}</span>)}</div>
+          <div className="v2-sheet-ref v2-sheet-ref-b" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((n) => <span key={n}>{n}</span>)}</div>
+          <div className="v2-sheet-ref v2-sheet-ref-l" aria-hidden="true">{["A", "B", "C", "D"].map((n) => <span key={n}>{n}</span>)}</div>
+          <div className="v2-sheet-ref v2-sheet-ref-r" aria-hidden="true">{["A", "B", "C", "D"].map((n) => <span key={n}>{n}</span>)}</div>
+          <div className="v2-sheet-in">
+            <div className="v2-sheet-copy">
+              <h1 className="v2-sheet-title" data-rise>{hero.title}</h1>
+              <p className="v2-sheet-sub">{hero.sub}</p>
             </div>
-            <span className="v2-bp-ticks v2-bp-ticks-t" /><span className="v2-bp-ticks v2-bp-ticks-b" />
+            <div className="v2-sheet-stage"><SheetFigure /></div>
+            <p className="v2-sheet-figcap">{s.fig}</p>
+            <dl className="v2-sheet-block">
+              <div><dt>Drawing</dt><dd>{s.drawing}</dd></div>
+              <div><dt>Date</dt><dd suppressHydrationWarning>{date}</dd></div>
+              <div className="is-wide"><dt>Disciplines</dt><dd>{s.disciplines}</dd></div>
+              <div><dt>Studio time</dt><dd><Clock /> {studio.timeZoneLabel}</dd></div>
+              <div><dt>Reply</dt><dd>{s.reply}</dd></div>
+              <a className="v2-sheet-cta" href={mail}><span>{hero.cta}</span><span aria-hidden="true">↗</span></a>
+            </dl>
           </div>
         </div>
       </div>
-      <TileRow tiles={BOTTOM_TILES} where="bottom" />
+    </section>
+  );
+}
+
+/* ---------- Hero "hours": your working day against ours ---------- */
+const DAY_START = 9, DAY_END = 18;
+const wrap24 = (h: number) => ((h % 24) + 24) % 24;
+const hhmm = (h: number) => {
+  const m = Math.round(wrap24(h) * 60) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+const working = (h: number) => h >= DAY_START && h < DAY_END;
+const cityOf = (tz: string) => (tz.split("/").pop() ?? tz).replace(/_/g, " ");
+// A stretch of the 24-hour ribbon, split in two where it runs past midnight.
+const bands = (start: number, len: number): [number, number][] => {
+  const s = wrap24(start);
+  return s + len <= 24 ? [[s, len]] : [[s, 24 - s], [0, len - (24 - s)]];
+};
+
+function HeroHours() {
+  const now = useNow();
+  const [tz, setTz] = useState("");
+  const [hover, setHover] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setTz(Intl.DateTimeFormat().resolvedOptions().timeZone), []);
+  const ready = now && tz;
+  const utc = now ? now.getUTCHours() + now.getUTCMinutes() / 60 : 0;
+  const youOff = ready ? offsetHours(tz, now) : 0;
+  const ourOff = now ? offsetHours(studio.timeZone, now) : 0;
+  const diff = ourOff - youOff; // studio time minus visitor time
+  const youNow = wrap24(utc + youOff);
+  const ourNow = wrap24(utc + ourOff);
+
+  const steps = Array.from({ length: 96 }, (_, k) => k / 4);
+  const both = steps.map((t) => working(t) && working(wrap24(t + diff)));
+  const overlap = both.filter(Boolean).length / 4;
+  const runs: [number, number][] = [];
+  both.forEach((on, k) => {
+    if (!on) return;
+    const last = runs[runs.length - 1];
+    if (last && last[0] + last[1] === k / 4) last[1] += 0.25; else runs.push([k / 4, 0.25]);
+  });
+
+  const state = working(ourNow)
+    ? `We are at our desks, ${Math.floor(ourNow - DAY_START)} ${Math.floor(ourNow - DAY_START) === 1 ? "hour" : "hours"} into the day.`
+    : `Our day starts in ${Math.ceil(wrap24(DAY_START - ourNow))} ${Math.ceil(wrap24(DAY_START - ourNow)) === 1 ? "hour" : "hours"}.`;
+  const pct = (h: number) => `${(h / 24) * 100}%`;
+
+  return (
+    <section className="v2-hours" id="top">
+      <div className="v2-hours-top">
+        <span>({hero.hours.label})</span>
+        <span>{cityOf(studio.timeZone)} <Clock /> {studio.timeZoneLabel}</span>
+      </div>
+      <h1 className="v2-hours-title">
+        <span>{ready ? <>It&rsquo;s <b>{hhmm(youNow)}</b> in {cityOf(tz)}.</> : <>It&rsquo;s <b>--:--</b> where you are.</>}</span>
+        <span className="v2-hours-state">{now ? state : " "}</span>
+      </h1>
+      <div className="v2-hours-foot">
+        <p>{ready ? (overlap > 0 ? hero.hours.overlap(overlap) : hero.hours.noOverlap) : hero.sub}</p>
+        <a className="v2-hours-cta" href={mail}>{hero.cta} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div
+        className="v2-ribbon"
+        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(Math.max(0, Math.min(24, ((e.clientX - r.left) / r.width) * 24))); }}
+        onMouseLeave={() => setHover(null)}
+        aria-hidden="true"
+      >
+        <div className="v2-ribbon-hours">{Array.from({ length: 24 }, (_, h) => <span key={h} className={h % 6 === 0 ? "is-six" : h % 3 === 0 ? "" : "is-minor"} style={{ left: pct(h) }}>{h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>)}</div>
+        <div className="v2-ribbon-row">
+          <em>You{ready ? ` — ${cityOf(tz)}` : ""}</em>
+          {bands(DAY_START, DAY_END - DAY_START).map(([s, l], k) => <i key={k} className="v2-band" style={{ left: pct(s), width: pct(l) }} />)}
+        </div>
+        <div className="v2-ribbon-row">
+          <em>{studio.name} — studio</em>
+          {ready && bands(DAY_START - diff, DAY_END - DAY_START).map(([s, l], k) => <i key={k} className="v2-band v2-band-us" style={{ left: pct(s), width: pct(l) }} />)}
+        </div>
+        {ready && runs.map(([s, l], k) => <i key={k} className="v2-overlap" style={{ left: pct(s), width: pct(l) }} />)}
+        {ready && <span className="v2-ribbon-now" style={{ left: pct(youNow) }}><b>Now</b></span>}
+        {ready && hover !== null && (
+          <span className="v2-ribbon-scrub" style={{ left: pct(hover) }}>
+            <b>Your {hhmm(hover)} · Our {hhmm(hover + diff)}</b>
+          </span>
+        )}
+      </div>
     </section>
   );
 }
 
 export function Hero({ variant }: { variant: string }) {
-  if (variant === "blueprint") return <HeroBlueprint />;
+  if (variant === "sheet") return <HeroSheet />;
+  if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;
   const still = variant === "still";
   return (

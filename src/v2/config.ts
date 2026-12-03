@@ -15,7 +15,8 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
-    { id: "blueprint", label: "Papan ilustrasi garis (gaya Blissful)" },
+    { id: "sheet", label: "Lembar gambar teknik (orisinal)" },
+    { id: "hours", label: "Jam kerja kamu vs kami (orisinal)" },
     { id: "chips", label: "Label miring + iPhone (desain Figma)" },
     { id: "story", label: "Cerita produk di browser" },
     { id: "still", label: "Diam (tampilan akhir saja)" },
@@ -58,13 +59,13 @@ export const DEFAULTS: SiteConfig = {
 
 export function encode(c: SiteConfig) {
   const s = c.sections.map((x) => `${x.id}.${+x.on}.${x.variant || "-"}`).join(",");
-  return `v5&s=${s}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
+  return `v6&s=${s}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
 }
 
 export function decode(hash: string): SiteConfig | null {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
-  // Links saved before the blueprint hero carry an older marker and fall back to the defaults.
-  if (!p.has("v5") || !p.get("s")) return null;
+  // Links saved before the original heroes carry an older marker and fall back to the defaults.
+  if (!p.has("v6") || !p.get("s")) return null;
   const sections: Section[] = [];
   for (const part of p.get("s")!.split(",")) {
     const [id, on, variant] = part.split(".") as [SectionId, string, string];

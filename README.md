@@ -9,7 +9,7 @@ Next.js 16 site for a design and engineering studio. Live on Vercel from `main`.
 ## Where things are
 
 - `src/v2/content.ts` holds all copy. Lines marked DRAFT (name, email, time zone, projects) are placeholders.
-- `src/v2/sections.tsx` holds the sections. The default hero is the "blueprint" style (inspired by blissful-studio.com): a light board of line drawings, built from CSS tiles and Hairline figures, around the copy. The tile layout is in `TOP_TILES` and `BOTTOM_TILES`. The Figma hero (tilted word chips and a phone) is still in the Atur panel. While you scroll, the phone goes from sketch to design to code to live, and the small chip names the stage. The older browser hero is still in the Atur panel.
+- `src/v2/sections.tsx` holds the sections. There are two original heroes. The default, "sheet", draws the product as an exploded technical drawing with four plates (brand, interface, code, launch), a drawing frame with grid references and a title block; the plates come apart as you scroll. The alternative, "hours", is black and shows the visitor's local time, the studio's state and a 24-hour ribbon of both working days with the overlap hatched. The Figma hero (tilted word chips and a phone) and the older browser hero are still in the Atur panel.
 - `src/v2/motion.ts` holds the animations (GSAP + ScrollTrigger, Lenis smooth scroll).
 - `src/v2/config.ts` holds the settings panel options.
 - `src/app/(site)/site.css` holds all V2 styles, scoped under `.v2`.

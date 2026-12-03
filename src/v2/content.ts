@@ -20,9 +20,25 @@ export const hero = {
   sub: "A design and engineering studio for founders and product teams worldwide.",
   cta: "Start a project",
   chips: ["Creative", "Experience", "Solutions"],
-  tag: "Design & engineering studio",
-  bpTitle: "Design and code for founders who need their product to work, not just look good",
-  bpSub: "One small team for brand, product design and engineering. We find what is holding the product back, design the fix and build it with you.",
+  // Hero "sheet": the product drawn as an exploded technical drawing.
+  sheet: {
+    fig: "Fig. 1 — One product, four layers, one team",
+    plates: [
+      { n: "01", name: "Brand", note: "Identity and system" },
+      { n: "02", name: "Interface", note: "Flows and screens" },
+      { n: "03", name: "Code", note: "Built by the same team" },
+      { n: "04", name: "Launch", note: "Shipped and measured" },
+    ],
+    drawing: "Product, exploded",
+    disciplines: "Brand · Product design · Engineering",
+    reply: "Within two working days",
+  },
+  // Hero "hours": the visitor's day laid against the studio's.
+  hours: {
+    label: "Studio hours",
+    overlap: (h: number) => `Your working day and ours overlap for ${h} ${h === 1 ? "hour" : "hours"}. That is when we call; the rest happens in writing.`,
+    noOverlap: "Our working days do not overlap, so we work in writing and meet at the edges of the day.",
+  },
   sub2: "Product design, brand identity, and scalable digital solutions all crafted for seamless user experiences.",
   stages: [
     { name: "Sketch", text: "We map the problem and the flows before anything gets pretty." },
