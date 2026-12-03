@@ -41,6 +41,15 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       if (opts.intro) gsap.from(el.querySelectorAll(".v2-wi"), { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.05, delay: 0.1 });
     });
 
+    // Blueprint hero: tiles and copy come in, the traces draw out from the board.
+    const bp = root.querySelector<HTMLElement>(".v2-bp");
+    if (bp && opts.intro) {
+      gsap.from(bp.querySelectorAll("[data-bp-tile]"), { opacity: 0, duration: 0.8, ease: "power2.out", stagger: { each: 0.04, from: "random" } });
+      gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
+      gsap.from(bp.querySelectorAll("[data-bp-trace]"), { scaleX: 0, duration: 1.2, ease: "power3.inOut", delay: 0.4 });
+      gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
+    }
+
     // Figma hero: the word chips drop in, tilting into place, and lean a little toward the pointer.
     const chips = Array.from(root.querySelectorAll<HTMLElement>("[data-chip]"));
     if (chips.length) {
