@@ -30,6 +30,16 @@ function Count({ n, word, as: Tag = "h2" }: { n: string; word: string; as?: "h2"
   );
 }
 
+// Button with a hover that rolls the label up to a copy of itself. The dark one's gradient edge
+// flows and it lifts; the outline one fills with fine rules from the left.
+function Btn({ kind, href, lg = false, children }: { kind: "dark" | "line"; href: string; lg?: boolean; children: string }) {
+  return (
+    <a className={`v2-btn2 v2-btn2-${kind}${lg ? " v2-btn2-lg" : ""}`} href={href}>
+      <span className="v2-btn2-roll" data-text={children}><span>{children}</span></span>
+    </a>
+  );
+}
+
 // Wordmark from the Figma file (node 40006327:4008), cropped to the letters; it takes the text colour.
 function LogoMark() {
   return (
@@ -56,7 +66,7 @@ export function Nav({ variant = "bar" }: { variant?: string }) {
         <a className="v2-nav-cta" href={mail}>{hero.cta} <span aria-hidden="true">↗</span></a>
       ) : (
         <div className="v2-nav-actions">
-          <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
+          <Btn kind="dark" href={mail}>{hero.cta}</Btn>
         </div>
       )}
     </header>
@@ -583,13 +593,13 @@ function HeroCenter({ layout }: { layout: "strip" | "stack" | "corners" | "frame
   const [active, setActive] = useState(0);
   const now = useNow();
   const open = studioOpen(now);
-  const title = <h1 className="v2-hc-title" data-bp-in>{hero.centerTitle.join(" ")}</h1>;
+  const title = <h1 className="v2-hc-title" data-sweep>{hero.centerTitle.join(" ")}</h1>;
   const kicker = <p className="v2-hc-kicker" data-bp-in>{hero.centerKicker}</p>;
-  const sub = <p className="v2-hc-sub" data-bp-in>{hero.bpSub}</p>;
+  const sub = <p className="v2-hc-sub" data-sweep>{hero.bpSub}</p>;
   const actions = (
     <div className="v2-hc-actions" data-bp-in>
-      <a className="v2-btn2 v2-btn2-dark" href={mail}>{hero.cta}</a>
-      <a className="v2-btn2 v2-btn2-line" href="#work">Our work</a>
+      <Btn kind="dark" href={mail}>{hero.cta}</Btn>
+      <Btn kind="line" href="#work">Our work</Btn>
     </div>
   );
   const info = (
@@ -635,7 +645,7 @@ function HeroCenter({ layout }: { layout: "strip" | "stack" | "corners" | "frame
       )}
       {layout === "frame" && (
         <div className="v2-hc-main">
-          <div className="v2-hc-head"><div><p className="v2-bp-tag" data-bp-in>{hero.tag}</p>{title}</div>{info}</div>
+          <div className="v2-hc-head"><div><p className="v2-bp-tag" data-sweep>{hero.tag}</p>{title}</div>{info}</div>
           <div className="v2-hc-frame">{steps}{orbit}</div>
           <div className="v2-hc-foot">{sub}{actions}</div>
         </div>
@@ -670,8 +680,8 @@ function HeroBoard({ stage = "sheet", flip = false, belt = false }: { stage?: st
           <h1 className="v2-bp-title" data-sweep>{hero.bpTitle}</h1>
           <p className="v2-bp-sub" data-sweep>{hero.bpSub}</p>
           <div className="v2-bp-actions" data-bp-in>
-            <a className="v2-btn2 v2-btn2-dark v2-btn2-lg" href={mail}>{hero.cta}</a>
-            <a className="v2-btn2 v2-btn2-line v2-btn2-lg" href="#work">Our work</a>
+            <Btn kind="dark" href={mail} lg>{hero.cta}</Btn>
+            <Btn kind="line" href="#work" lg>Our work</Btn>
           </div>
         </div>
         <div className="v2-bp-stage" data-stage={stage}>

@@ -1210,3 +1210,36 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2-bp.is-belt .v2-bp-main { grid-template-columns: 1fr; }
   .v2-bp.is-belt .v2-bp-cells-bottom { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Buttons: 48px in the hero, 40px in the nav; hover ---------- */
+.v2-btn2, .v2-btn2-lg, .v2-hc-actions .v2-btn2 { position: relative; height: 48px; padding: 0 22px; font-size: 15px; justify-content: center; overflow: hidden; isolation: isolate; }
+.v2-nav-actions .v2-btn2, .v2-nav .v2-btn2 { height: 40px; padding: 0 16px; font-size: 14px; }
+.v2-btn2-roll { position: relative; display: block; overflow: hidden; line-height: 1.3; }
+.v2-btn2-roll > span, .v2-btn2-roll::after { display: block; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
+.v2-btn2-roll::after { content: attr(data-text); position: absolute; left: 0; top: 100%; width: 100%; }
+.v2-btn2:hover .v2-btn2-roll > span, .v2-btn2:hover .v2-btn2-roll::after { transform: translateY(-100%); }
+.v2-btn2:active { transform: translateY(0) scale(0.98); }
+.v2-btn2:focus-visible { outline: 2px solid #ff4d8d; outline-offset: 3px; }
+/* Dark: the gradient edge flows round, a soft accent glow, a 1px lift. */
+.v2-btn2-dark {
+  background: linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+              linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 25%, #b86bff 50%, #ff4d8d 75%, #ff8a1f 100%) 0 0 / 200% 100% border-box;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s, --btn-fill 0.3s;
+}
+.v2-btn2-dark:hover { --btn-fill: #16161b; transform: translateY(-1px); box-shadow: 0 8px 22px -10px rgba(255, 77, 141, 0.55), 0 2px 6px -2px rgba(184, 107, 255, 0.4); animation: v2-flow 2.4s linear infinite; }
+@keyframes v2-flow { to { background-position: 0 0, -200% 0; } }
+/* Outline: the edge darkens and fine rules fill it from the left. */
+.v2-btn2-line::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(to bottom, rgba(17, 17, 20, 0.07) 0 1px, transparent 1px 4px); clip-path: inset(0 100% 0 0); transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.2, 1); }
+.v2-btn2-line:hover::before { clip-path: inset(0 0 0 0); }
+.v2-btn2-line:hover { box-shadow: inset 0 0 0 1px #111, 0 1px 2px rgba(0, 0, 0, 0.06); }
+@media (prefers-reduced-motion: reduce) {
+  .v2-btn2-roll > span, .v2-btn2-roll::after, .v2-btn2-line::before { transition: none; }
+  .v2-btn2-dark:hover { animation: none; }
+}
+@media (max-width: 860px) { .v2-btn2, .v2-btn2-lg, .v2-hc-actions .v2-btn2 { height: 48px; } .v2-nav .v2-btn2 { height: 40px; } }
+
+/* The moving-strip hero at 880px tall on desktop (nav + main + strip + status row). */
+@media (min-width: 861px) {
+  .v2-bp.is-belt .v2-bp-main { min-height: 0; height: calc(880px - 64px - 116px - 72px); }
+}
+.v2-nav-grid .v2-btn2 { height: 100%; padding: 0 32px; }
