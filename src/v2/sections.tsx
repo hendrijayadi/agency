@@ -448,60 +448,37 @@ function StageOrbit({ onFront }: { onFront?: (d: number) => void }) {
     const items = Array.from(el.querySelectorAll<HTMLElement>("[data-orbit]"));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const n = items.length, step = (Math.PI * 2) / n, FRONT = Math.PI / 2;
-    // The ring turns one place, then rests while the figure at the front is held up: it grows a
-    // little, lifts and plays, the glow under it brightens and the label changes. With the pointer
-    // on the ring it turns freely with the pointer instead; on leaving it settles on the next place.
-    const TRAVEL = 1.25, DWELL = 1.7;
-    let a = FRONT, raf = 0, last = -1, hover = false, v = 0, target = 0;
-    let from = a, to = a, t0 = performance.now() / 1000, phase: "travel" | "dwell" = "dwell";
-    const pop = items.map(() => 0), pv = items.map(() => 0);
-    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-    const frontOf = (ang: number) => ((Math.round((FRONT - ang) / step) % n) + n) % n;
+    // The ring turns smoothly. The figure passing the front is held up on the way through: it grows a
+    // little and lifts as it nears the front and settles again as it leaves, and the glow under it follows.
+    // The pointer speeds the ring up or turns it back.
+    let a = FRONT, raf = 0, last = -1, v = 0.0035, target = 0.0035;
+    const ease = (x: number) => x * x * (3 - 2 * x);
     const announce = (k: number) => { if (k !== last) { last = k; setFront(ORBIT[k].d); report.current?.(ORBIT[k].d); } };
     const place = () => {
-      const held = !hover && phase === "dwell" ? frontOf(a) : -1;
       let best = 0, bestDepth = -2, glow = 0;
       items.forEach((it, k) => {
-        pv[k] = (pv[k] + ((k === held ? 1 : 0) - pop[k]) * 0.09) * 0.78; // a soft spring, a touch of overshoot
-        pop[k] += pv[k];
         const t = a + k * step;
         const depth = Math.sin(t); // 1 = nearest
-        const sc = (0.6 + 0.55 * (depth + 1) / 2) * (1 + 0.2 * pop[k]);
-        it.style.transform = `translate(-50%, -50%) translate(${(Math.cos(t) * 39).toFixed(2)}cqw, ${(depth * 17 - 1.6 * pop[k]).toFixed(2)}cqw) scale(${sc.toFixed(3)})`;
+        const off = Math.atan2(Math.sin(t - FRONT), Math.cos(t - FRONT)); // distance from the front
+        const pop = ease(Math.max(0, 1 - Math.abs(off) / (step * 0.55)));
+        const sc = (0.6 + 0.55 * (depth + 1) / 2) * (1 + 0.2 * pop);
+        it.style.transform = `translate(-50%, -50%) translate(${(Math.cos(t) * 39).toFixed(2)}cqw, ${(depth * 17 - 1.6 * pop).toFixed(2)}cqw) scale(${sc.toFixed(3)})`;
         it.style.opacity = (0.3 + 0.7 * ((depth + 1) / 2) ** 1.5).toFixed(3);
         it.style.zIndex = String(depth > 0 ? 3 : 1);
         if (depth > bestDepth) { bestDepth = depth; best = k; }
-        glow = Math.max(glow, pop[k]);
+        glow = Math.max(glow, pop);
       });
       el.style.setProperty("--pop", glow.toFixed(3));
-      if (hover) announce(best);
+      announce(best);
     };
-    const loop = () => {
-      const now = performance.now() / 1000;
-      if (hover) { v += (target - v) * 0.05; a += v; }
-      else if (phase === "travel") {
-        const p = Math.min(1, (now - t0) / TRAVEL);
-        a = from + (to - from) * ease(p);
-        if (p >= 1) { phase = "dwell"; t0 = now; announce(frontOf(a)); }
-      } else if (now - t0 > DWELL) { phase = "travel"; from = a; to = a + step; t0 = now; }
-      place();
-      raf = requestAnimationFrame(loop);
-    };
+    const loop = () => { v += (target - v) * 0.05; a += v; place(); raf = requestAnimationFrame(loop); };
     const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); target = ((e.clientX - r.left) / r.width - 0.5) * 0.03; };
-    const enter = () => { hover = true; v = 0; };
-    const leave = () => {
-      hover = false; from = a;
-      to = FRONT - Math.floor((FRONT - a) / step) * step; // the next place ahead
-      if (to - a < step * 0.15) to += step;
-      phase = "travel"; t0 = performance.now() / 1000;
-    };
-    announce(frontOf(a));
+    const leave = () => { target = 0.0035; };
     place();
     if (!still) raf = requestAnimationFrame(loop);
-    el.addEventListener("pointerenter", enter);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointerenter", enter); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
   }, []);
   return (
     <div className="v2-orbit" ref={box} data-cursor="Spin">
