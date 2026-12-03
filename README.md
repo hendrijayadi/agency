@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agency — first draft
 
-## Getting Started
+Website studio desain & pengembangan dengan arah **Editorial Scroll Story**: tampil seperti majalah yang di-scroll. Dibuat dengan Next.js 16, Tailwind CSS 4, GSAP (ScrollTrigger), dan Lenis.
 
-First, run the development server:
+## Menjalankan
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # cek sebelum deploy
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Cara deploy paling mudah: import repo ini di [vercel.com](https://vercel.com), tanpa perlu pengaturan tambahan.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struktur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    layout.tsx       font, metadata, <html lang="id">
+    page.tsx         semua section halaman
+    globals.css      design tokens (warna), placeholder gambar, marquee
+  components/
+    Motion.tsx       semua animasi scroll (Lenis + GSAP)
+    Plate.tsx        placeholder gambar → ganti dengan next/image
+  content/
+    site.ts          SEMUA TEKS ada di sini
+```
 
-## Learn More
+## Urutan section dan referensinya (dari Notion Reference Library)
 
-To learn more about Next.js, take a look at the following resources:
+| Section | Isi | Referensi |
+|---|---|---|
+| Hero | Headline besar + jendela lengkung yang membesar jadi layar penuh saat di-scroll | ERA Residence |
+| Kata pengantar | Paragraf pembuka dengan drop cap | Studio Emmerer, Kurppa Hosk |
+| Daftar isi | Layanan sebagai daftar isi majalah, baris menghitam saat hover | — |
+| Marquee | Nama layanan berjalan | — |
+| Karya pilihan | Spread majalah, dua gambar bergerak dengan kecepatan berbeda | Spyker |
+| Tentang studio | Kolase foto bertumpuk dengan parallax | Casa Mami, Elles Bailey |
+| Proses | 4 bab, panel berikutnya menutupi panel sebelumnya | Cyclemon, Loam House |
+| Testimoni | Satu kutipan besar | — |
+| Kontak + Kolofon | Halaman terakhir gelap, wordmark raksasa | Inferact, TerraFirma |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Yang wajib diganti sebelum rilis
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Semua yang bertanda `[ISI]` di `src/content/site.ts`:
 
-## Deploy on Vercel
+- [ ] Nama studio, kota, email (pakai email ber-domain sendiri, bukan Gmail)
+- [ ] Link media sosial
+- [ ] 3 proyek contoh → karya asli (nama, klien, tahun, ringkasan)
+- [ ] Fakta studio (tahun berdiri, jumlah tim)
+- [ ] Testimoni → kutipan asli dengan nama, jabatan, perusahaan
+- [ ] Semua `Plate` (kotak bertanda FIG.) → foto/mockup asli. Hero cocok diisi video showreel.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Sengaja **tidak ada** angka statistik, logo klien, atau link "studi kasus" palsu. Tambahkan hanya kalau datanya asli dan halamannya sudah ada.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Mengubah tampilan
+
+- Warna: ubah variabel di bagian atas `globals.css` (`--paper`, `--ink`, `--accent`).
+- Font: Instrument Serif (judul) + Geist (teks). Ganti di `layout.tsx`.
+- Animasi: semua di `Motion.tsx`, dikendalikan atribut `data-hero`, `data-arch`, `data-speed`, `data-reveal`, `data-stack`. Pengguna dengan pengaturan *reduced motion* otomatis mendapat versi tanpa animasi.
+
+## Langkah berikutnya
+
+1. Isi konten asli.
+2. Halaman studi kasus per proyek (`src/app/karya/[slug]/page.tsx`).
+3. Form kontak (misalnya Resend) dan analytics.
+4. Versi bahasa Inggris bila menyasar klien luar negeri.
