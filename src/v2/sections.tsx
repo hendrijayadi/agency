@@ -662,13 +662,13 @@ function HeroBoard({ stage = "sheet", flip = false, belt = false }: { stage?: st
 
   const pick = (i: number) => { setActive(i); setHovering(true); };
   return (
-    <section className={`v2-bp${flip ? " is-flip" : ""}`} id="top" data-sheet onMouseLeave={() => setHovering(false)}>
+    <section className={`v2-bp${flip ? " is-flip" : ""}${belt ? " is-belt" : ""}`} id="top" data-sheet onMouseLeave={() => setHovering(false)}>
       {stage !== "sheet" && !belt && <TileStrip tiles={TILES_TOP} active={active} where="top" />}
       <div className="v2-bp-main">
         <div className="v2-bp-copy">
-          <p className="v2-bp-tag" data-bp-in>{hero.tag}</p>
-          <h1 className="v2-bp-title" data-bp-in>{hero.bpTitle}</h1>
-          <p className="v2-bp-sub" data-bp-in>{hero.bpSub}</p>
+          <p className="v2-bp-tag" data-sweep>{hero.tag}</p>
+          <h1 className="v2-bp-title" data-sweep>{hero.bpTitle}</h1>
+          <p className="v2-bp-sub" data-sweep>{hero.bpSub}</p>
           <div className="v2-bp-actions" data-bp-in>
             <a className="v2-btn2 v2-btn2-dark v2-btn2-lg" href={mail}>{hero.cta}</a>
             <a className="v2-btn2 v2-btn2-line v2-btn2-lg" href="#work">Our work</a>
@@ -792,7 +792,7 @@ export function Hero({ variant }: { variant: string }) {
     return <HeroCenter layout={variant.slice(2) as "strip" | "stack" | "corners" | "frame"} />;
   }
   if (variant === "orbit-r") return <HeroBoard stage="orbit" flip />;
-  if (variant === "orbit-rb") return <HeroBoard stage="orbit" flip belt />;
+  if (variant === "orbit-rb") return <HeroBoard stage="orbit" belt />;
   if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;

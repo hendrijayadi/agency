@@ -1192,3 +1192,21 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2-bp.is-flip .v2-bp-cells-bottom { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 3.4fr); }
   .v2-bp.is-flip .v2-bp-cells-bottom dd { white-space: nowrap; }
 }
+
+/* Line sweep (motion.ts): a dark block of fine rules with the accent gradient along its foot. */
+[data-sweep] { position: relative; }
+.v2-sw-bar {
+  position: absolute; z-index: 2; pointer-events: none; border-radius: 2px;
+  background: linear-gradient(100deg, #ff8a1f 0%, #ff4d8d 48%, #b86bff 100%) left bottom / 100% 2px no-repeat,
+              repeating-linear-gradient(to bottom, #111114 0 3px, #2c2c31 3px 4px);
+}
+
+/* Board hero with the moving strip: the copy on the left, the divider in the middle. */
+.v2-bp.is-belt .v2-bp-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.v2-bp.is-belt .v2-bp-cells-bottom { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(0, 1.35fr); }
+.v2-bp.is-belt .v2-bp-cells-bottom dd { white-space: nowrap; }
+@media (min-width: 861px) { .v2-bp.is-belt .v2-orbit { width: min(660px, 92%); } }
+@media (max-width: 860px) {
+  .v2-bp.is-belt .v2-bp-main { grid-template-columns: 1fr; }
+  .v2-bp.is-belt .v2-bp-cells-bottom { grid-template-columns: 1fr 1fr; }
+}

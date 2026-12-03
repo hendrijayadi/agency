@@ -64,6 +64,7 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       const pointer = { x: 0 };
       const toX = gsap.quickTo(pointer, "x", { duration: 1.2, ease: "power3" });
       if (opts.intro) {
+        sweepIn(Array.from(bp.querySelectorAll<HTMLElement>("[data-sweep]")));
         gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
         gsap.from(bp.querySelectorAll(".v2-bp-cells-bottom > div, .v2-strip-cell"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05 });
         const stageIn = bp.querySelector(".v2-matrix, .v2-focus, .v2-path, .v2-orbit, .v2-belt, .v2-num");
@@ -211,3 +212,47 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
 }
 
 export { gsap, ScrollTrigger };
+
+/* Line sweep: each line of a [data-sweep] element is covered by a dark block of fine rules with
+   the accent gradient along its foot. The block draws in from the left, the line appears under
+   it, and the block pulls away to the right. Lines follow one another. */
+function sweepIn(els: HTMLElement[]) {
+  let at = 0.15;
+  for (const el of els) {
+    if (!el.dataset.swept) {
+      el.dataset.swept = "1";
+      el.innerHTML = (el.textContent ?? "").split(/(\s+)/).map((w) => (/^\s+$/.test(w) || !w ? w : `<span class="v2-sw-w">${w}</span>`)).join("");
+    }
+    el.querySelectorAll(".v2-sw-bar").forEach((b) => b.remove());
+    const words = Array.from(el.querySelectorAll<HTMLElement>(".v2-sw-w"));
+    // A pill-shaped element (the tag) is swept as one piece.
+    const whole = el.classList.contains("v2-bp-tag");
+    const lines: HTMLElement[][] = [];
+    if (whole) lines.push(words);
+    else for (const w of words) {
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last[0].offsetTop - w.offsetTop) < 4) last.push(w); else lines.push([w]);
+    }
+    for (const line of lines) {
+      const bar = document.createElement("i");
+      bar.className = "v2-sw-bar";
+      if (whole) Object.assign(bar.style, { left: "-2px", top: "-2px", width: `${el.offsetWidth + 4}px`, height: `${el.offsetHeight + 4}px` });
+      else {
+        const l = Math.min(...line.map((w) => w.offsetLeft));
+        const r = Math.max(...line.map((w) => w.offsetLeft + w.offsetWidth));
+        const h = line[0].offsetHeight;
+        Object.assign(bar.style, { left: `${l - 4}px`, top: `${line[0].offsetTop - h * 0.06}px`, width: `${r - l + 8}px`, height: `${h * 1.12}px` });
+      }
+      el.appendChild(bar);
+      const targets = whole ? [el] : line;
+      gsap.set(targets, { opacity: whole ? 1 : 0 });
+      if (whole) gsap.set(el, { color: "transparent", backgroundColor: "transparent", boxShadow: "none" });
+      gsap.timeline({ delay: at, onComplete: () => bar.remove() })
+        .fromTo(bar, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.38, ease: "power3.inOut" })
+        .set(targets, whole ? { clearProps: "color,backgroundColor,boxShadow" } : { opacity: 1 })
+        .to(bar, { clipPath: "inset(0 0 0 100%)", duration: 0.5, ease: "power3.inOut" }, "+=0.08");
+      at += 0.11;
+    }
+    at += 0.06;
+  }
+}
