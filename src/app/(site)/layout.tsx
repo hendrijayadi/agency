@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter-tight/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
 import "./site.css";
 
 export const metadata: Metadata = {
