@@ -31,10 +31,10 @@ export const intro =
   "Lumen is a small studio for brand, product design and engineering. We work with founders and product teams in Europe, the US and Asia, with one team from the first conversation to the launch.";
 
 export const projects = [
-  { name: "Northwind Pay", what: "Brand and web app", year: "2026", hue: "#C6B6FF", ink: "#1B1340" },
-  { name: "Harbour Clinics", what: "Booking app, iOS and Android", year: "2026", hue: "#B9D8C9", ink: "#0F2B25" },
-  { name: "Field Notes", what: "Identity and e-commerce", year: "2025", hue: "#F0D7B5", ink: "#3A2410" },
-  { name: "Orbit Analytics", what: "Product design and dashboard", year: "2025", hue: "#A9C3E8", ink: "#0E2240" },
+  { name: "Northwind Pay", what: "Brand and web app", year: "2026", hue: "#EDEDED", ink: "#050505" },
+  { name: "Harbour Clinics", what: "Booking app, iOS and Android", year: "2026", hue: "#E2E2E2", ink: "#050505" },
+  { name: "Field Notes", what: "Identity and e-commerce", year: "2025", hue: "#D8D8D8", ink: "#050505" },
+  { name: "Orbit Analytics", what: "Product design and dashboard", year: "2025", hue: "#CECECE", ink: "#050505" },
 ];
 
 export const services = [

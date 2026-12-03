@@ -2,8 +2,8 @@
 
 Next.js 16 site for a design and engineering studio. Live on Vercel from `main`.
 
-- `/` is V2. Its look follows the Figma frame "Staylo - Fashion Style Website" (blue #305CFF, lime #B8FA4E, red Start Project button, grid background). The services section is a close copy of that frame.
-- Fonts: Gesit for headings (not bundled, see below), with Denk One as the stand-in; Familjen Grotesk for body text.
+- `/` is V2. Its look follows the Figma frame "Staylo - Fashion Style Website" (grid background, stacked tab cards, Start Project button). The services section is a close copy of that frame.
+- Colours are black and white only. Font: Inter Tight (Google Fonts, bundled through Fontsource).
 - `/wireframe` is the archived v1 wireframe lab.
 
 ## Where things are
@@ -36,12 +36,3 @@ npm run lint
 ## Illustrations
 
 The line drawings are figures from [Hairline](https://github.com/lucasmarkes/hairline) (MIT), `@lucasmarkes/hairline`. They answer the mouse. Each project and process step picks its figure in `src/v2/sections.tsx` (`PROJECT_FIGS`, `STEP_FIGS`); colours come from the `--hairline-*` properties in `site.css`. They stand in for real case-study images.
-
-## Gesit font
-
-The free Gesit download is a personal-use demo, so it is not bundled. After buying a licence:
-
-1. Put the file at `public/fonts/Gesit.woff2`.
-2. Uncomment the `@font-face` line near the top of `src/app/(site)/site.css`.
-
-Headings switch to Gesit automatically; Denk One stays as the fallback.
