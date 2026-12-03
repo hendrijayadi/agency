@@ -40,6 +40,10 @@ export function Nav({ variant = "bar" }: { variant?: string }) {
       <nav className="v2-nav-links" aria-label="Main">
         {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
       </nav>
+      <p className="v2-nav-time">
+        <span>Studio time</span>
+        <strong><Clock /> {studio.timeZoneLabel} · {cityOf(studio.timeZone)}</strong>
+      </p>
       {variant === "minimal" ? (
         <a className="v2-nav-cta" href={mail}>{hero.cta} <span aria-hidden="true">↗</span></a>
       ) : (
@@ -351,7 +355,7 @@ function HeroBoard() {
         </div>
       </div>
       <dl className="v2-bp-cells v2-bp-cells-bottom">
-        <div><dt>Studio time</dt><dd><Clock /> {studio.timeZoneLabel} · {cityOf(studio.timeZone)}</dd></div>
+        <div className="v2-bp-cells-blank" aria-hidden="true" />
         <div><dt>Status</dt><dd suppressHydrationWarning><i className={`v2-status${open ? " is-open" : ""}`} />{open === null ? "—" : open ? "Open, at our desks" : "Closed, back at 09:00"}</dd></div>
         <div><dt>Reply</dt><dd>{hero.sheet.reply}</dd></div>
         <div><dt>Disciplines</dt><dd>{hero.sheet.disciplines}</dd></div>
