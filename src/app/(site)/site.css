@@ -1169,3 +1169,26 @@ body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip;
   .v2-hc-frame .v2-orbit-item { width: 25%; }
   .v2-hc-frame .v2-orbit-center p { font-size: 26px; }
 }
+
+/* Moving strip: one long run of tiles under the hero that slides slowly; hover holds it. */
+.v2-tiles.is-moving { display: block; overflow: hidden; border-top: 1px solid var(--bp-line); }
+.v2-tiles-run { display: flex; width: max-content; height: 100%; animation: v2-belt 90s linear infinite; }
+.v2-tiles.is-moving:hover .v2-tiles-run { animation-play-state: paused; }
+.v2-tiles.is-moving .v2-tile { flex: none; height: 100%; }
+.v2-tiles.is-moving .v2-tile:last-child { border-right: 1px solid #ececec; }
+.v2-bp:has(.is-moving) .v2-bp-main { border-bottom: 0; min-height: calc(100svh - 64px - 116px - 72px); }
+@media (max-width: 860px) {
+  .v2-tiles.is-moving { display: block; }
+  .v2-tiles.is-moving .v2-tile:not(.is-fig) { display: block; }
+}
+
+/* V4 at 900px tall, with a middle-sized orbit. */
+@media (min-width: 861px) {
+  .v2-hc.v2-hc-frame { min-height: 900px; height: 900px; }
+  .v2-hc-frame .v2-orbit { width: min(720px, 62%); }
+}
+@media (min-width: 861px) {
+  .v2-bp.is-flip .v2-orbit { width: min(660px, 92%); }
+  .v2-bp.is-flip .v2-bp-cells-bottom { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 3.4fr); }
+  .v2-bp.is-flip .v2-bp-cells-bottom dd { white-space: nowrap; }
+}

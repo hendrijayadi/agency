@@ -20,6 +20,7 @@ export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]
     { id: "c-corners", label: "Orbit tengah V3: empat sudut" },
     { id: "c-frame", label: "Orbit tengah V4: bingkai" },
     { id: "orbit-r", label: "Papan garis + orbit, teks di kanan" },
+    { id: "orbit-rb", label: "Orbit, teks di kanan + strip berjalan di bawah" },
     { id: "orbit", label: "Papan garis + orbit berputar" },
     { id: "sheet", label: "Papan garis + lapisan terurai" },
     { id: "belt", label: "Papan garis + ban berjalan" },

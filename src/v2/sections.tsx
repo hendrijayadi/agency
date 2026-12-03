@@ -539,23 +539,36 @@ const TILES_BOTTOM: Tile[] = [
   { k: "ticks", w: 1 }, { k: "fig", Fig: Patch, d: 2, w: 2.2 }, { k: "gap", w: 0.4 }, { k: "fig", Fig: Loupe, d: 0, w: 2 }, { k: "rule", w: 0.8 },
   { k: "fig", Fig: Keyboard, d: 1, w: 2 }, { k: "dots", w: 1.2 }, { k: "fig", Fig: Vault, d: 3, w: 2 }, { k: "rule", w: 0.6 },
 ];
-function TileStrip({ tiles, active, where }: { tiles: Tile[]; active: number; where: "top" | "bottom" }) {
+function TileStrip({ tiles, active, where, moving = false }: { tiles: Tile[]; active: number; where: "top" | "bottom"; moving?: boolean }) {
   const p = hero.sheet.plates;
   const first = where === "top" ? 1 : 5;
-  return (
-    <div className={`v2-tiles v2-tiles-${where}`} style={{ gridTemplateColumns: tiles.map((t) => `${t.w}fr`).join(" ") }} aria-hidden="true">
-      {tiles.map((t, i) => {
-        if (t.k !== "fig") return <div key={i} className={`v2-tile is-${t.k}`}>{t.k === "ticks" && <span>{where === "top" ? "0—100" : "01—04"}</span>}</div>;
+  // A moving strip runs the tiles twice in a row and slides by one set, so the loop has no seam.
+  const list = moving ? tiles.concat(tiles) : tiles;
+  const body = list.map((t, j) => {
+        const i = j % tiles.length;
+        const key = j;
+        const w = moving ? { width: `${t.w * 92}px` } : undefined;
+        if (t.k !== "fig") return <div key={key} style={w} className={`v2-tile is-${t.k}`}>{t.k === "ticks" && <span>{where === "top" ? "0—100" : "01—04"}</span>}</div>;
         const f = first + tiles.slice(0, i).filter((x) => x.k === "fig").length;
         const { Fig } = t;
         return (
-          <div key={i} className={`v2-tile is-fig${t.d === active ? " is-active" : ""}`}>
+          <div key={key} style={w} className={`v2-tile is-fig${t.d === active ? " is-active" : ""}`}>
             <span className="v2-tile-label">F.{String(f).padStart(2, "0")} · {p[t.d].name}</span>
             <i className="v2-tile-cross" /><i className="v2-tile-cross" />
             <div className="v2-tile-fig"><Fig intensity={0.5} play={t.d === active} label="" /></div>
           </div>
         );
-      })}
+      });
+  if (moving) {
+    return (
+      <div className={`v2-tiles v2-tiles-${where} is-moving`} aria-hidden="true">
+        <div className="v2-tiles-run">{body}</div>
+      </div>
+    );
+  }
+  return (
+    <div className={`v2-tiles v2-tiles-${where}`} style={{ gridTemplateColumns: tiles.map((t) => `${t.w}fr`).join(" ") }} aria-hidden="true">
+      {body}
     </div>
   );
 }
@@ -633,7 +646,7 @@ function HeroCenter({ layout }: { layout: "strip" | "stack" | "corners" | "frame
 
 /* Hero "board": thin-line layout. The board holds the exploded drawing; the highlighted plate
    walks through the layers and follows the pointer. The bottom row is live studio information. */
-function HeroBoard({ stage = "sheet", flip = false }: { stage?: string; flip?: boolean }) {
+function HeroBoard({ stage = "sheet", flip = false, belt = false }: { stage?: string; flip?: boolean; belt?: boolean }) {
   const p = hero.sheet.plates;
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
@@ -650,7 +663,7 @@ function HeroBoard({ stage = "sheet", flip = false }: { stage?: string; flip?: b
   const pick = (i: number) => { setActive(i); setHovering(true); };
   return (
     <section className={`v2-bp${flip ? " is-flip" : ""}`} id="top" data-sheet onMouseLeave={() => setHovering(false)}>
-      {stage !== "sheet" && <TileStrip tiles={TILES_TOP} active={active} where="top" />}
+      {stage !== "sheet" && !belt && <TileStrip tiles={TILES_TOP} active={active} where="top" />}
       <div className="v2-bp-main">
         <div className="v2-bp-copy">
           <p className="v2-bp-tag" data-bp-in>{hero.tag}</p>
@@ -676,7 +689,9 @@ function HeroBoard({ stage = "sheet", flip = false }: { stage?: string; flip?: b
             : <StagePath active={active} onPick={pick} />}
         </div>
       </div>
-      {stage !== "sheet" && <TileStrip tiles={TILES_BOTTOM} active={active} where="bottom" />}
+      {stage !== "sheet" && (belt
+        ? <TileStrip tiles={TILES_TOP.concat(TILES_BOTTOM)} active={active} where="bottom" moving />
+        : <TileStrip tiles={TILES_BOTTOM} active={active} where="bottom" />)}
       <dl className="v2-bp-cells v2-bp-cells-bottom">
         <div className="v2-bp-cells-blank" aria-hidden="true" />
         <div><dt>Status</dt><dd suppressHydrationWarning><i className={`v2-status${open ? " is-open" : ""}`} />{open === null ? "—" : open ? "Open, at our desks" : "Closed, back at 09:00"}</dd></div>
@@ -777,6 +792,7 @@ export function Hero({ variant }: { variant: string }) {
     return <HeroCenter layout={variant.slice(2) as "strip" | "stack" | "corners" | "frame"} />;
   }
   if (variant === "orbit-r") return <HeroBoard stage="orbit" flip />;
+  if (variant === "orbit-rb") return <HeroBoard stage="orbit" flip belt />;
   if (variant === "sheet" || variant === "matrix" || variant === "focus" || variant === "path" || variant === "orbit" || variant === "belt" || variant === "numeral") return <HeroBoard stage={variant} />;
   if (variant === "hours") return <HeroHours />;
   if (variant === "chips") return <HeroChips />;
