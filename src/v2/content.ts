@@ -90,3 +90,15 @@ export const closing = {
   text: "Tell us what you're working on. You'll get an honest view of scope and timing within two working days.",
   cta: "Start a project",
 };
+
+// Services in the Figma "ecosystem" layout: tab label, tag pill and one-line promise.
+export const servicesHead = { count: "(04)", word: "services", rightCount: "(01)", rightWord: "team" };
+
+export const tools = ["Figma", "Framer", "Webflow", "React", "Next.js", "Shopify"];
+
+export const serviceCards = [
+  { tab: "Where it starts", name: "Branding", tag: "3 to 5 weeks", line: "Brands remembered at first glance" },
+  { tab: "Second step", name: "Product design", tag: "4 to 8 weeks", line: "Screens that feel obvious to use" },
+  { tab: "Third step", name: "Development", tag: "6 to 12 weeks", line: "Built fast, built to last" },
+  { tab: "After launch", name: "Partnership", tag: "Month to month", line: "A team that stays after launch" },
+];

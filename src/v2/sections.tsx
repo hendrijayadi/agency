@@ -1,15 +1,31 @@
 "use client";
+// Small static SVG icons from the Figma file; next/image adds nothing for these.
+/* eslint-disable @next/next/no-img-element */
 // V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
 import { useEffect, useState } from "react";
-import { closing, faq, hero, intro, nav, principles, process, projects, services, studio } from "./content";
+import { closing, faq, hero, intro, nav, principles, process, projects, serviceCards, services, servicesHead, studio, tools } from "./content";
 
 const mail = `mailto:${studio.email}`;
 
-function Arrow() {
+// "Start Project" button from the Figma design: red gradient pill with a send icon.
+export function Cta({ label = hero.cta, href = mail }: { label?: string; href?: string }) {
   return (
-    <svg className="v2-arrow" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
+    <a className="v2-cta" href={href}>
+      <span>{label}</span>
+      <span className="v2-cta-icon" aria-hidden="true">
+        <span><img src="/figma/send.svg" alt="" width={12} height={12} /></span>
+      </span>
+    </a>
+  );
+}
+
+// Section heading in the Figma style: a small count in brackets, then a big blue word.
+function Count({ n, word, as: Tag = "h2" }: { n: string; word: string; as?: "h2" | "p" }) {
+  return (
+    <Tag className="v2-count">
+      <span className="v2-count-n">{n}</span>
+      <span className="v2-count-w">{word}</span>
+    </Tag>
   );
 }
 
@@ -23,7 +39,7 @@ export function Nav() {
       <nav className="v2-nav-links" aria-label="Main">
         {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
       </nav>
-      <a className="v2-btn v2-btn-small" href={mail}>{hero.cta}</a>
+      <Cta />
     </header>
   );
 }
@@ -146,7 +162,7 @@ export function Hero({ variant }: { variant: string }) {
           </ol>
           <div className="v2-hero-foot">
             <p>{hero.sub}</p>
-            <a className="v2-btn v2-btn-light" href={mail}>{hero.cta}<Arrow /></a>
+            <Cta />
           </div>
         </div>
         <Device still={still} />
@@ -189,7 +205,7 @@ export function Work({ variant }: { variant: string }) {
   return (
     <section className={`v2-work v2-work-${variant}`} id="work">
       <div className="v2-wrap v2-head">
-        <h2 className="v2-h2">Selected work</h2>
+        <Count n={`(${String(projects.length).padStart(2, "0")})`} word="projects" />
         <p className="v2-note">Project names and images are placeholders until the first case studies are ready.</p>
       </div>
       {variant === "list" ? (
@@ -225,7 +241,74 @@ export function Work({ variant }: { variant: string }) {
 
 /* ---------- Services ---------- */
 
-export function Services() {
+export function Services({ variant = "tabs" }: { variant?: string }) {
+  if (variant === "tabs") return <Ecosystem />;
+  return <ServicesList />;
+}
+
+/* Services in the Figma "ecosystem" layout: stacked cards with tabs, a floating project card and the CTA. */
+const TAB_LEFT = [48.97, 28.55, 13.76, 40.36]; // tab position per card, % of card width, from the Figma frame
+
+function Tab() {
+  return (
+    <svg className="v2-eco-tab" viewBox="0 0 484 66" width="484" height="66" preserveAspectRatio="none" aria-hidden="true">
+      <path className="v2-eco-tab-fill" d="M0 64C7.4 64 14.58 61.43 20.3 56.74L80.6 7.26C86.32 2.57 93.5 0 100.9 0H383C390.4 0 397.58 2.57 403.3 7.26L463.6 56.74C469.32 61.43 476.5 64 483.9 64V66H0Z" />
+      <path className="v2-eco-tab-line" d="M0 65C7.4 65 14.58 62.43 20.3 57.74L80.6 8.26C86.32 3.57 93.5 1 100.9 1H383C390.4 1 397.58 3.57 403.3 8.26L463.6 57.74C469.32 62.43 476.5 65 483.9 65" />
+    </svg>
+  );
+}
+
+function Ecosystem() {
+  const p = projects[0];
+  return (
+    <section className="v2-eco" id="services">
+      <div className="v2-eco-tools">
+        <p className="v2-eco-tools-label">Tools we build with</p>
+        <ul>{tools.map((t) => <li key={t}>{t}</li>)}</ul>
+      </div>
+      <div className="v2-eco-head">
+        <div className="v2-eco-head-left">
+          <Count n={servicesHead.count} word={servicesHead.word} />
+          <img className="v2-eco-arrow" src="/figma/arrow-long.svg" alt="" width={141} height={66} />
+        </div>
+        <Count n={servicesHead.rightCount} word={servicesHead.rightWord} as="p" />
+      </div>
+      <div className="v2-eco-stack" data-eco>
+        {serviceCards.map((c, i) => (
+          <article key={c.name} className={`v2-eco-card${i === 0 ? " is-first" : ""}`} style={{ ["--tab" as string]: `${TAB_LEFT[i]}%` }}>
+            <Tab />
+            <span className="v2-eco-tab-label">{c.tab}</span>
+            <div className="v2-eco-row">
+              <h3 className="v2-eco-name"><span className="v2-eco-num">{String(i + 1).padStart(2, "0")}</span>{c.name}</h3>
+              {i > 0 && <span className="v2-eco-tag">{c.tag}</span>}
+              <div className="v2-eco-right">
+                <p>{c.line}</p>
+                <a className="v2-eco-go" href={mail} aria-label={`Ask about ${c.name}`}>
+                  <img src="/figma/arrow-circle.svg" alt="" width={20} height={20} />
+                </a>
+              </div>
+            </div>
+            {i === serviceCards.length - 1 && <div className="v2-eco-cta"><Cta /></div>}
+          </article>
+        ))}
+        <div className="v2-eco-float" data-eco-float aria-hidden="true">
+          <div className="v2-eco-float-card">
+            <div className="v2-eco-float-img"><ProjectArt i={0} /></div>
+            <div className="v2-eco-float-foot">
+              <span className="v2-eco-float-who">
+                <span className="v2-eco-float-avatar" />
+                <span><strong>{p.name}</strong><em>{p.what}</em></span>
+              </span>
+              <span className="v2-eco-float-btn">View case</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServicesList() {
   const [open, setOpen] = useState(0);
   return (
     <section className="v2-services v2-wrap" id="services">
@@ -264,7 +347,7 @@ export function Process({ variant }: { variant: string }) {
     <section className={`v2-process v2-process-${variant}`} id="process" data-hsection={variant === "horizontal" ? "" : undefined}>
       <div className="v2-process-sticky">
         <div className="v2-wrap v2-head">
-          <h2 className="v2-h2">How a project runs</h2>
+          <Count n={`(${String(process.length).padStart(2, "0")})`} word="steps" />
           <p className="v2-note">A typical product engagement, from first call to launch. Smaller projects move faster.</p>
         </div>
         <div className="v2-process-track" data-htrack>
@@ -366,7 +449,7 @@ export function Faq() {
   const [open, setOpen] = useState(-1);
   return (
     <section className="v2-faq v2-wrap">
-      <h2 className="v2-h2">Questions</h2>
+      <Count n={`(${String(faq.length).padStart(2, "0")})`} word="questions" />
       <ul className="v2-acc v2-acc-small">
         {faq.map((f, i) => {
           const on = open === i;
@@ -394,7 +477,7 @@ export function Closing() {
         <h2 className="v2-display v2-closing-title">{closing.title}</h2>
         <div className="v2-closing-side">
           <p>{closing.text}</p>
-          <a className="v2-btn v2-btn-accent" href={mail}>{closing.cta}<Arrow /></a>
+          <Cta label={closing.cta} />
           <a className="v2-mail" href={mail}>{studio.email}</a>
         </div>
       </div>

@@ -127,6 +127,16 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       cleanups.push(() => { sec.style.height = ""; sec.classList.remove("is-pinned"); });
     });
 
+    // Services (Figma layout): the tab cards slide up into their stacked places, the project card tilts in.
+    root.querySelectorAll<HTMLElement>("[data-eco]").forEach((stack) => {
+      const cards = stack.querySelectorAll<HTMLElement>(".v2-eco-card");
+      gsap.from(cards, { y: (i) => 60 + i * 50, ease: "none", stagger: 0.08,
+        scrollTrigger: { trigger: stack, start: "top 95%", end: "top 35%", scrub: true } });
+      const float = stack.querySelector<HTMLElement>("[data-eco-float]");
+      if (float) gsap.from(float, { rotate: -8, y: 120, opacity: 0, ease: "none",
+        scrollTrigger: { trigger: stack, start: "top 85%", end: "top 30%", scrub: true } });
+    });
+
     // Footer wordmark: letters rise when it comes into view.
     root.querySelectorAll<HTMLElement>("[data-letters]").forEach((el) => {
       splitLetters(el);

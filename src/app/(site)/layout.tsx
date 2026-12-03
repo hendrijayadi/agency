@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/instrument-sans/wdth.css";
+import "@fontsource/denk-one/400.css";
+import "@fontsource-variable/familjen-grotesk/wght.css";
 import "./site.css";
 
 export const metadata: Metadata = {

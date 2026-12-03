@@ -18,6 +18,10 @@ export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]
     { id: "story", label: "Cerita produk (berubah saat scroll)" },
     { id: "still", label: "Diam (tampilan akhir saja)" },
   ],
+  services: [
+    { id: "tabs", label: "Kartu bertab (desain Figma)" },
+    { id: "accordion", label: "Daftar besar bisa dibuka" },
+  ],
   work: [
     { id: "stack", label: "Kartu bertumpuk" },
     { id: "list", label: "Daftar + preview ikut kursor" },
