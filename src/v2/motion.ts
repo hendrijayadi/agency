@@ -41,8 +41,21 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       if (opts.intro) gsap.from(el.querySelectorAll(".v2-wi"), { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.05, delay: 0.1 });
     });
 
+    // Figma hero: the word chips drop in, tilting into place, and lean a little toward the pointer.
+    const chips = Array.from(root.querySelectorAll<HTMLElement>("[data-chip]"));
+    if (chips.length) {
+      if (opts.intro) gsap.from(chips, { y: -140, rotate: (i) => [14, -10, 12][i] ?? 0, opacity: 0, duration: 1.2, ease: "back.out(1.6)", stagger: 0.12, delay: 0.15 });
+      const tos = chips.map((c) => ({ x: gsap.quickTo(c, "x", { duration: 0.8, ease: "power3" }), y: gsap.quickTo(c, "y", { duration: 0.8, ease: "power3" }) }));
+      const lean = (e: MouseEvent) => {
+        const dx = e.clientX / innerWidth - 0.5, dy = e.clientY / innerHeight - 0.5;
+        tos.forEach((t, i) => { const k = (i + 1) * 10; t.x(dx * k); t.y(dy * k); });
+      };
+      addEventListener("mousemove", lean);
+      cleanups.push(() => removeEventListener("mousemove", lean));
+    }
+
     // Hero product story: four layers wipe in as the pinned section scrolls.
-    const story = root.querySelector<HTMLElement>('[data-hero="story"]');
+    const story = root.querySelector<HTMLElement>("[data-story]");
     if (story) {
       const layers = Array.from(story.querySelectorAll<HTMLElement>("[data-layer]")).slice(1);
       const stages = Array.from(story.querySelectorAll<HTMLElement>("[data-stage]"));

@@ -15,7 +15,8 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 
 export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
   hero: [
-    { id: "story", label: "Cerita produk (berubah saat scroll)" },
+    { id: "chips", label: "Label miring + iPhone (desain Figma)" },
+    { id: "story", label: "Cerita produk di browser" },
     { id: "still", label: "Diam (tampilan akhir saja)" },
   ],
   services: [

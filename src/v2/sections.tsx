@@ -146,10 +146,66 @@ function Device({ still }: { still?: boolean }) {
   );
 }
 
+function SketchTall() {
+  // Portrait version of the pencil wireframe, for the phone.
+  return (
+    <svg className="v2-sketch" viewBox="0 0 200 420" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 40h50" />
+        <circle cx="176" cy="40" r="9" />
+        <path d="M16 74c34-1 80 1 120 0" />
+        <rect x="16" y="96" width="168" height="96" rx="12" strokeDasharray="5 5" />
+        <path d="M30 172c16-22 28-6 44-26s30 6 46-12 20 8 30 2" />
+        <rect x="16" y="206" width="80" height="40" rx="10" />
+        <rect x="104" y="206" width="80" height="40" rx="10" />
+        <path d="M16 280h168M16 312h168M16 344h168M16 376h110" strokeDasharray="2 6" />
+      </g>
+      <g className="v2-sketch-notes" fill="currentColor" fontSize="10">
+        <text x="88" y="58">balance first?</text>
+        <text x="16" y="268">recent activity</text>
+      </g>
+    </svg>
+  );
+}
+
+// Hero from the Figma frame: tilted word chips and a phone. The phone runs the same
+// sketch → design → code → live story while you scroll; the small chip names the stage.
+function HeroChips() {
+  return (
+    <section className="v2-hero2" data-hero="story" data-story id="top">
+      <div className="v2-hero2-sticky">
+        <div className="v2-hero2-words">
+          <p className="v2-chip-tag" aria-live="polite">
+            {hero.stages.map((s, i) => <span key={s.name} data-stage={i} className={i === 0 ? "is-on" : ""}>{s.name}</span>)}
+          </p>
+          <h1 className="v2-hero2-title">
+            {hero.chips.map((w, i) => (
+              <span key={w} className={`v2-chip v2-chip-${i + 1}`} data-chip><span>{w}</span></span>
+            ))}
+          </h1>
+        </div>
+        <div className="v2-phone" data-device>
+          <span className="v2-phone-btn v2-phone-btn-1" /><span className="v2-phone-btn v2-phone-btn-2" /><span className="v2-phone-btn v2-phone-btn-3" /><span className="v2-phone-btn v2-phone-btn-4" />
+          <div className="v2-phone-screen">
+            <div className="v2-layer v2-layer-sketch" data-layer="0"><SketchTall /></div>
+            <div className="v2-layer v2-layer-design" data-layer="1"><AppUI /></div>
+            <div className="v2-layer v2-layer-code" data-layer="2"><Code /></div>
+            <div className="v2-layer v2-layer-live" data-layer="3"><AppUI live /></div>
+            <span className="v2-phone-island" />
+          </div>
+        </div>
+        <p className="v2-hero2-sub">{hero.sub2}</p>
+        <div className="v2-hero-progress" aria-hidden="true"><span data-progress /></div>
+      </div>
+    </section>
+  );
+}
+
 export function Hero({ variant }: { variant: string }) {
+  if (variant === "chips") return <HeroChips />;
   const still = variant === "still";
   return (
-    <section className={`v2-hero${still ? " is-still" : " is-story"}`} data-hero={variant} id="top">
+    <section className={`v2-hero${still ? " is-still" : " is-story"}`} data-hero={variant} data-story={still ? undefined : ""} id="top">
       <div className="v2-hero-sticky">
         <div className="v2-hero-copy">
           <h1 className="v2-display" data-rise>{hero.title}</h1>

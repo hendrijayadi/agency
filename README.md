@@ -9,7 +9,7 @@ Next.js 16 site for a design and engineering studio. Live on Vercel from `main`.
 ## Where things are
 
 - `src/v2/content.ts` holds all copy. Lines marked DRAFT (name, email, time zone, projects) are placeholders.
-- `src/v2/sections.tsx` holds the sections. The hero is a "product story": while you scroll, the screen goes from sketch to design to code to live.
+- `src/v2/sections.tsx` holds the sections. The default hero follows the Figma frame "Image" (tilted word chips and a phone). While you scroll, the phone goes from sketch to design to code to live, and the small chip names the stage. The older browser hero is still in the Atur panel.
 - `src/v2/motion.ts` holds the animations (GSAP + ScrollTrigger, Lenis smooth scroll).
 - `src/v2/config.ts` holds the settings panel options.
 - `src/app/(site)/site.css` holds all V2 styles, scoped under `.v2`.

@@ -19,6 +19,8 @@ export const hero = {
   title: "We take products from first sketch to launch.",
   sub: "A design and engineering studio for founders and product teams worldwide.",
   cta: "Start a project",
+  chips: ["Creative", "Experience", "Solutions"],
+  sub2: "Product design, brand identity, and scalable digital solutions all crafted for seamless user experiences.",
   stages: [
     { name: "Sketch", text: "We map the problem and the flows before anything gets pretty." },
     { name: "Design", text: "The interface and the brand take shape, reviewed with you every week." },
