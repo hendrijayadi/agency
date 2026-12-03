@@ -32,13 +32,14 @@ function splitLetters(el: HTMLElement) {
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => void {
+export function runMotion(root: HTMLElement, opts: { intro: boolean; delay?: number }): () => void {
+  const d0 = opts.delay ?? 0;
   const cleanups: (() => void)[] = [];
   const ctx = gsap.context(() => {
     // Hero headline: words rise once on load.
     root.querySelectorAll<HTMLElement>("[data-rise]").forEach((el) => {
       splitWords(el);
-      if (opts.intro) gsap.from(el.querySelectorAll(".v2-wi"), { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.05, delay: 0.1 });
+      if (opts.intro) gsap.from(el.querySelectorAll(".v2-wi"), { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.05, delay: d0 + 0.1 });
     });
 
     // Board hero: tiles and copy come in, the traces draw out, then the drawing's plates come apart.
@@ -64,13 +65,13 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       const pointer = { x: 0 };
       const toX = gsap.quickTo(pointer, "x", { duration: 1.2, ease: "power3" });
       if (opts.intro) {
-        sweepIn(Array.from(bp.querySelectorAll<HTMLElement>("[data-sweep]")));
-        gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
-        gsap.from(bp.querySelectorAll(".v2-bp-cells-bottom > div, .v2-strip-cell"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05 });
+        sweepIn(Array.from(bp.querySelectorAll<HTMLElement>("[data-sweep]")), d0);
+        gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: d0 + 0.45 });
+        gsap.from(bp.querySelectorAll(".v2-bp-cells-bottom > div, .v2-strip-cell"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05, delay: d0 + 0.3 });
         const stageIn = bp.querySelector(".v2-matrix, .v2-focus, .v2-path, .v2-orbit, .v2-dial, .v2-belt, .v2-num");
-        if (stageIn) gsap.from(stageIn, { opacity: 0, y: 16, duration: 1, ease: "power3.out", delay: 0.3 });
-        if (bp.querySelector(".v2-bp-board")) gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
-        gsap.to(open, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9 });
+        if (stageIn) gsap.from(stageIn, { opacity: 0, y: 16, scale: 0.97, duration: 1.2, ease: "power3.out", delay: d0 + 0.35 });
+        if (bp.querySelector(".v2-bp-board")) gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: d0 + 0.3 });
+        gsap.to(open, { v: 96, duration: 1.6, ease: "power3.inOut", delay: d0 + 0.9 });
       }
       // Scrolling past the hero pulls the plates further apart.
       const scroll = { v: 0 };
@@ -89,7 +90,7 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
     // Figma hero: the word chips drop in, tilting into place, and lean a little toward the pointer.
     const chips = Array.from(root.querySelectorAll<HTMLElement>("[data-chip]"));
     if (chips.length) {
-      if (opts.intro) gsap.from(chips, { y: -140, rotate: (i) => [14, -10, 12][i] ?? 0, opacity: 0, duration: 1.2, ease: "back.out(1.6)", stagger: 0.12, delay: 0.15 });
+      if (opts.intro) gsap.from(chips, { y: -140, rotate: (i) => [14, -10, 12][i] ?? 0, opacity: 0, duration: 1.2, ease: "back.out(1.6)", stagger: 0.12, delay: d0 + 0.15 });
       const tos = chips.map((c) => ({ x: gsap.quickTo(c, "x", { duration: 0.8, ease: "power3" }), y: gsap.quickTo(c, "y", { duration: 0.8, ease: "power3" }) }));
       const lean = (e: MouseEvent) => {
         const dx = e.clientX / innerWidth - 0.5, dy = e.clientY / innerHeight - 0.5;
@@ -216,8 +217,8 @@ export { gsap, ScrollTrigger };
 /* Line sweep: each line of a [data-sweep] element is covered by a dark block of fine rules with
    the accent gradient along its foot. The block draws in from the left, the line appears under
    it, and the block pulls away to the right. Lines follow one another. */
-function sweepIn(els: HTMLElement[]) {
-  let at = 0.15;
+function sweepIn(els: HTMLElement[], d0 = 0) {
+  let at = d0 + 0.15;
   for (const el of els) {
     if (!el.dataset.swept) {
       el.dataset.swept = "1";

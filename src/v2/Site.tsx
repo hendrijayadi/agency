@@ -26,7 +26,8 @@ function renderSection(s: Section, motion: boolean) {
 export default function Site() {
   const [cfg, setCfg] = useState<SiteConfig>(DEFAULTS);
   const [ready, setReady] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // the loader is in the first HTML, so nothing shows before it
+  const [introGo, setIntroGo] = useState(false); // the hero intro starts as the loader begins to leave
   const [reduce, setReduce] = useState(false);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState("");
@@ -53,21 +54,29 @@ export default function Site() {
   }, [cfg, ready]);
 
   const motion = cfg.motion && !reduce;
-  const showLoader = ready && cfg.preloader && motion && loading;
+  const showLoader = loading;
+  const count = ready && cfg.preloader && motion;
 
-  // Preloader: counts to 100, then lifts away. Runs once per page load.
+  // Preloader: counts to 100, then drops away top first while the hero intro starts behind it,
+  // so the headline sweeps in as it is uncovered. Without the count it simply fades.
   useEffect(() => {
-    if (!showLoader) return;
+    if (!ready) return;
     const el = document.querySelector<HTMLElement>("[data-count]");
     const box = document.querySelector<HTMLElement>(".v2-loader");
-    const n = { v: 0 };
+    if (!box) return;
     const tl = gsap.timeline({ onComplete: () => setLoading(false) });
-    tl.to(n, { v: 100, duration: 1.3, ease: "power2.inOut", onUpdate: () => {
-      const v = Math.round(n.v);
-      if (el) el.textContent = String(v).padStart(3, "0");
-      box?.style.setProperty("--p", String(n.v));
-    } })
-      .to(".v2-loader", { yPercent: -100, duration: 0.9, ease: "power4.inOut" });
+    if (count) {
+      const n = { v: 0 };
+      tl.to(n, { v: 100, duration: 1.3, ease: "power2.inOut", onUpdate: () => {
+        if (el) el.textContent = String(Math.round(n.v)).padStart(3, "0");
+        box.style.setProperty("--p", String(n.v));
+      } })
+        .add(() => setIntroGo(true), "+=0.08")
+        .to(box, { yPercent: 100, duration: 1, ease: "power4.inOut" }, "<")
+        .to(box.children, { yPercent: -40, opacity: 0, duration: 0.6, ease: "power3.in" }, "<");
+    } else {
+      tl.add(() => setIntroGo(true)).to(box, { opacity: 0, duration: 0.35, ease: "power1.out" });
+    }
     return () => { tl.kill(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
@@ -100,12 +109,13 @@ export default function Site() {
 
   // Motion, rebuilt whenever a setting changes.
   useEffect(() => {
-    if (!ready || showLoader || !mainRef.current || !motion) return;
+    if (!ready || !introGo || !mainRef.current || !motion) return;
     gsap.globalTimeline.timeScale(cfg.speed);
-    const undo = runMotion(mainRef.current, { intro: !introDone.current });
+    // From the loader, the intro waits a beat so the top of the hero is uncovered first.
+    const undo = runMotion(mainRef.current, { intro: !introDone.current, delay: count && !introDone.current ? 0.28 : 0 });
     introDone.current = true;
     return undo;
-  }, [ready, showLoader, cfg, motion]);
+  }, [ready, introGo, cfg, motion, count]);
 
   // Cursor: a dot that trails the pointer. Over links and buttons a ticked ring opens around it;
   // over anything marked data-cursor the ring opens fully, turns, and shows that word.
