@@ -48,8 +48,15 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       const rails = Array.from(bp.querySelectorAll<SVGLineElement>("[data-rail]"));
       const shift = bp.querySelector<SVGGElement>("[data-sheet-shift]");
       // Plates sit `gap` apart, each bobbing a little on its own beat; the pointer nudges the drawing.
+      // The highlighted plate (data-active on the drawing) rises a little out of the stack.
+      const fig = bp.querySelector<SVGSVGElement>("[data-sheet-fig]");
+      const lift = plates.map(() => 0);
       const setGap = (gap: number, t = 0, px = 0) => {
-        plates.forEach((g, i) => g.setAttribute("transform", `translate(0 ${(-i * gap + Math.sin(t * 1.4 + i * 0.9) * 4).toFixed(2)})`));
+        const on = Number(fig?.dataset.active ?? -1);
+        plates.forEach((g, i) => {
+          lift[i] += ((i === on ? 16 : 0) - lift[i]) * 0.12;
+          g.setAttribute("transform", `translate(0 ${(-i * gap - lift[i] + Math.sin(t * 1.4 + i * 0.9) * 4).toFixed(2)})`);
+        });
         rails.forEach((l) => l.setAttribute("y2", String(Number(l.getAttribute("y1")) - gap * 3)));
         shift?.setAttribute("transform", `translate(${px.toFixed(2)} ${(gap * 3) / 2 - 170})`);
       };
@@ -57,9 +64,9 @@ export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => vo
       const pointer = { x: 0 };
       const toX = gsap.quickTo(pointer, "x", { duration: 1.2, ease: "power3" });
       if (opts.intro) {
-        gsap.from(bp.querySelectorAll("[data-bp-tile]"), { opacity: 0, duration: 0.8, ease: "power2.out", stagger: { each: 0.04, from: "random" } });
         gsap.from(bp.querySelectorAll("[data-bp-in]"), { y: 18, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.2 });
-        gsap.from(bp.querySelectorAll("[data-bp-trace]"), { scaleX: 0, duration: 1.2, ease: "power3.inOut", delay: 0.4 });
+        gsap.from(bp.querySelectorAll(".v2-cell, .v2-bp-cells-bottom > div"), { opacity: 0, y: 10, duration: 0.7, ease: "power2.out", stagger: 0.05 });
+        gsap.from(bp.querySelector(".v2-links"), { opacity: 0, duration: 1, delay: 1.6 });
         gsap.from(bp.querySelector(".v2-bp-board"), { scale: 0.94, opacity: 0, duration: 1.1, ease: "power3.out", delay: 0.3 });
         gsap.to(open, { v: 96, duration: 1.6, ease: "power3.inOut", delay: 0.9 });
       }
