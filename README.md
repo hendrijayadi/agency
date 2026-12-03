@@ -1,33 +1,33 @@
-# Studio website: wireframe lab
+# Agency site (V2)
 
-A grey wireframe of the studio homepage where every section's layout and animation can be switched live, to settle structure and motion before visual design.
+Next.js 16 site for a design and engineering studio. Live on Vercel from `main`.
 
-Open the site and press **Atur layout & animasi** (bottom right):
-- turn each section on or off, and move it up or down
-- pick a layout and an animation for each section (each layout links to the reference it comes from, from the Notion Reference Library)
-- global switches: smooth scroll (Lenis), preloader, custom cursor, animation speed
-- **Salin ringkasan pilihan** copies your choices as text; **Salin link** copies a link that reopens exactly this setup
+- `/` is V2, the finished design: pine, paper and lilac, Instrument Sans.
+- `/wireframe` is the archived v1 wireframe lab.
 
-Choices are saved in the browser and in the page link (`#s=...`).
+## Where things are
 
-## Run it
+- `src/v2/content.ts` holds all copy. Lines marked DRAFT (name, email, time zone, projects) are placeholders.
+- `src/v2/sections.tsx` holds the sections. The hero is a "product story": while you scroll, the screen goes from sketch to design to code to live.
+- `src/v2/motion.ts` holds the animations (GSAP + ScrollTrigger, Lenis smooth scroll).
+- `src/v2/config.ts` holds the settings panel options.
+- `src/app/(site)/site.css` holds all V2 styles, scoped under `.v2`.
 
-```sh
-npm install
-npm run dev      # http://localhost:3000
+## The "Atur" panel
+
+The button at the bottom right opens a panel. In it you can:
+
+- turn animation, smooth scroll, the preloader and the cursor on or off
+- set the animation speed
+- show, hide or reorder sections
+- pick a layout for the hero, work and process sections
+
+Your choices are saved in the browser and in the link. Press Reset if things look stale. Remove the panel before launch.
+
+## Commands
+
+```bash
+npm run dev
 npm run build
+npm run lint
 ```
-
-## Files
-
-```
-src/lib/config.ts        sections, layout variants, animation options, references
-src/components/Sections.tsx   the wireframe markup for every variant
-src/lib/animate.ts       GSAP + ScrollTrigger animations, keyed by data-* attributes
-src/components/Lab.tsx   settings panel, preloader, smooth scroll, cursor
-src/app/globals.css      wireframe styling
-```
-
-To add a variant: add it to `SECTIONS` in `config.ts`, add a `case` in `Sections.tsx`, and reuse an existing animation name.
-
-Visitors with "reduce motion" turned on see no animation.

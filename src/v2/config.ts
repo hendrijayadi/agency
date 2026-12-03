@@ -1,0 +1,78 @@
+// V2 settings panel: which sections show, their order, a few layout choices and motion.
+
+export type SectionId = "hero" | "intro" | "work" | "services" | "process" | "studio" | "faq" | "closing";
+
+export const SECTION_LABELS: Record<SectionId, string> = {
+  hero: "Hero",
+  intro: "Pengantar",
+  work: "Karya",
+  services: "Layanan",
+  process: "Proses",
+  studio: "Studio & zona waktu",
+  faq: "FAQ",
+  closing: "CTA & footer",
+};
+
+export const VARIANTS: Partial<Record<SectionId, { id: string; label: string }[]>> = {
+  hero: [
+    { id: "story", label: "Cerita produk (berubah saat scroll)" },
+    { id: "still", label: "Diam (tampilan akhir saja)" },
+  ],
+  work: [
+    { id: "stack", label: "Kartu bertumpuk" },
+    { id: "list", label: "Daftar + preview ikut kursor" },
+  ],
+  process: [
+    { id: "horizontal", label: "Scroll horizontal" },
+    { id: "grid", label: "Empat kolom" },
+  ],
+};
+
+export type Section = { id: SectionId; on: boolean; variant: string };
+
+export type SiteConfig = {
+  sections: Section[];
+  smooth: boolean;
+  preloader: boolean;
+  cursor: boolean;
+  motion: boolean;
+  speed: number;
+};
+
+const ORDER: SectionId[] = ["hero", "intro", "work", "services", "process", "studio", "faq", "closing"];
+
+export const DEFAULTS: SiteConfig = {
+  sections: ORDER.map((id) => ({ id, on: true, variant: VARIANTS[id]?.[0].id ?? "" })),
+  smooth: true,
+  preloader: true,
+  cursor: true,
+  motion: true,
+  speed: 1,
+};
+
+export function encode(c: SiteConfig) {
+  const s = c.sections.map((x) => `${x.id}.${+x.on}.${x.variant || "-"}`).join(",");
+  return `v2&s=${s}&sm=${+c.smooth}&pl=${+c.preloader}&cu=${+c.cursor}&mo=${+c.motion}&sp=${c.speed}`;
+}
+
+export function decode(hash: string): SiteConfig | null {
+  const p = new URLSearchParams(hash.replace(/^#/, ""));
+  if (!p.has("v2") || !p.get("s")) return null;
+  const sections: Section[] = [];
+  for (const part of p.get("s")!.split(",")) {
+    const [id, on, variant] = part.split(".") as [SectionId, string, string];
+    if (!ORDER.includes(id) || sections.some((x) => x.id === id)) continue;
+    const vs = VARIANTS[id];
+    sections.push({ id, on: on === "1", variant: vs?.some((v) => v.id === variant) ? variant : vs?.[0].id ?? "" });
+  }
+  for (const d of DEFAULTS.sections) if (!sections.some((x) => x.id === d.id)) sections.push(d);
+  const sp = Number(p.get("sp"));
+  return {
+    sections,
+    smooth: p.get("sm") !== "0",
+    preloader: p.get("pl") !== "0",
+    cursor: p.get("cu") !== "0",
+    motion: p.get("mo") !== "0",
+    speed: sp >= 0.5 && sp <= 2 ? sp : 1,
+  };
+}

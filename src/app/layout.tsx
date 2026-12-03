@@ -1,12 +1,4 @@
-import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/schibsted-grotesk";
-import "./globals.css";
-
-export const metadata: Metadata = {
-  title: "Studio wireframe",
-  description: "Wireframe for the studio website, with switchable layouts and animations.",
-  robots: { index: false, follow: false },
-};
+import type { Viewport } from "next";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

@@ -1,0 +1,409 @@
+"use client";
+// V2 sections. Copy lives in content.ts; motion is attached in motion.ts via data-* hooks.
+import { useEffect, useState } from "react";
+import { closing, faq, hero, intro, nav, principles, process, projects, services, studio } from "./content";
+
+const mail = `mailto:${studio.email}`;
+
+function Arrow() {
+  return (
+    <svg className="v2-arrow" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function Nav() {
+  return (
+    <header className="v2-nav">
+      <a className="v2-logo" href="#top" aria-label={`${studio.name}, back to top`}>
+        <span className="v2-logo-mark" aria-hidden="true" />
+        {studio.name}
+      </a>
+      <nav className="v2-nav-links" aria-label="Main">
+        {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+      </nav>
+      <a className="v2-btn v2-btn-small" href={mail}>{hero.cta}</a>
+    </header>
+  );
+}
+
+/* ---------- Hero: the product story ---------- */
+
+function Sketch() {
+  // Pencil wireframe of the same screen the later layers show.
+  return (
+    <svg className="v2-sketch" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M24 30h70M300 30h76" />
+        <path d="M24 64c40-1 120 1 176 0" />
+        <path d="M24 82c30 1 80-1 120 0" />
+        <rect x="24" y="104" width="168" height="92" rx="10" strokeDasharray="5 5" />
+        <path d="M40 176c20-24 34-8 52-30s34 6 54-14 22 10 32 4" />
+        <rect x="208" y="104" width="168" height="40" rx="8" />
+        <rect x="208" y="156" width="168" height="40" rx="8" />
+        <path d="M24 222h352M24 248h352M24 274h240" strokeDasharray="2 6" />
+        <circle cx="356" cy="64" r="12" />
+      </g>
+      <g className="v2-sketch-notes" fill="currentColor" fontSize="11">
+        <text x="230" y="80">balance first?</text>
+        <text x="214" y="216">recent activity</text>
+      </g>
+    </svg>
+  );
+}
+
+function AppUI({ live }: { live?: boolean }) {
+  return (
+    <div className={`v2-app${live ? " is-live" : ""}`} aria-hidden="true">
+      <div className="v2-app-top">
+        <span className="v2-app-brand">Northwind</span>
+        <span className="v2-app-avatar" />
+      </div>
+      <p className="v2-app-hello">Good morning, Sam</p>
+      <div className="v2-app-grid">
+        <div className="v2-app-card">
+          <span>Balance</span>
+          <strong>€12,480</strong>
+          <svg viewBox="0 0 160 50" preserveAspectRatio="none">
+            <path d="M0 42C20 40 28 30 46 32S70 18 90 20s30-14 46-12 18-4 24-6" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </div>
+        <div className="v2-app-side">
+          <div className="v2-app-pill">Send</div>
+          <div className="v2-app-pill">Request</div>
+        </div>
+      </div>
+      <ul className="v2-app-list">
+        <li><span>Studio rent</span><span>−€1,200</span></li>
+        <li><span>Client payment</span><span>+€4,800</span></li>
+        <li><span>Software</span><span>−€86</span></li>
+      </ul>
+      {live && (
+        <>
+          <div className="v2-app-toast"><span className="v2-dot" />Live on northwind.app</div>
+          <svg className="v2-app-cursor" viewBox="0 0 20 20"><path d="M3 2l13 7-6 1.5L7 17z" /></svg>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Code() {
+  return (
+    <pre className="v2-code" aria-hidden="true">
+      <code>
+        <span className="k">export default function</span> <span className="f">Home</span>() {"{"}{"\n"}
+        {"  "}<span className="k">const</span> {"{ balance, activity }"} = <span className="f">useAccount</span>();{"\n"}
+        {"  "}<span className="k">return</span> ({"\n"}
+        {"    "}<span className="t">&lt;Screen&gt;</span>{"\n"}
+        {"      "}<span className="t">&lt;Greeting</span> <span className="a">name</span>=<span className="s">&quot;Sam&quot;</span> <span className="t">/&gt;</span>{"\n"}
+        {"      "}<span className="t">&lt;BalanceCard</span> <span className="a">value</span>={"{balance}"} <span className="t">/&gt;</span>{"\n"}
+        {"      "}<span className="t">&lt;Actions</span> <span className="a">items</span>={"{[\"Send\", \"Request\"]}"} <span className="t">/&gt;</span>{"\n"}
+        {"      "}<span className="t">&lt;Activity</span> <span className="a">rows</span>={"{activity}"} <span className="t">/&gt;</span>{"\n"}
+        {"    "}<span className="t">&lt;/Screen&gt;</span>{"\n"}
+        {"  "});{"\n"}
+        {"}"}
+      </code>
+    </pre>
+  );
+}
+
+function Device({ still }: { still?: boolean }) {
+  const urls = ["sketch.fig", "northwind.fig", "home.tsx", "northwind.app"];
+  return (
+    <div className="v2-device" data-device>
+      <div className="v2-device-bar">
+        <span /><span /><span />
+        <div className="v2-device-url">
+          {urls.map((u, i) => <em key={u} data-url={i} className={still ? (i === 3 ? "is-on" : "") : i === 0 ? "is-on" : ""}>{u}</em>)}
+        </div>
+      </div>
+      <div className="v2-device-screen">
+        <div className="v2-layer v2-layer-sketch" data-layer="0"><Sketch /></div>
+        <div className="v2-layer v2-layer-design" data-layer="1"><AppUI /></div>
+        <div className="v2-layer v2-layer-code" data-layer="2"><Code /></div>
+        <div className="v2-layer v2-layer-live" data-layer="3"><AppUI live /></div>
+      </div>
+    </div>
+  );
+}
+
+export function Hero({ variant }: { variant: string }) {
+  const still = variant === "still";
+  return (
+    <section className={`v2-hero${still ? " is-still" : " is-story"}`} data-hero={variant} id="top">
+      <div className="v2-hero-sticky">
+        <div className="v2-hero-copy">
+          <h1 className="v2-display" data-rise>{hero.title}</h1>
+          <ol className="v2-stages">
+            {hero.stages.map((s, i) => (
+              <li key={s.name} data-stage={i} className={still ? (i === 3 ? "is-on" : "") : i === 0 ? "is-on" : ""}>
+                <span className="v2-stage-name">{s.name}</span>
+                <span className="v2-stage-text">{s.text}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="v2-hero-foot">
+            <p>{hero.sub}</p>
+            <a className="v2-btn v2-btn-light" href={mail}>{hero.cta}<Arrow /></a>
+          </div>
+        </div>
+        <Device still={still} />
+        {!still && <div className="v2-hero-progress" aria-hidden="true"><span data-progress /></div>}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Intro ---------- */
+
+export function Intro() {
+  return (
+    <section className="v2-intro v2-wrap">
+      <p className="v2-intro-text" data-words>{intro}</p>
+    </section>
+  );
+}
+
+/* ---------- Work ---------- */
+
+function ProjectArt({ i }: { i: number }) {
+  // Abstract placeholder art per project, until real case-study images exist.
+  const p = projects[i];
+  const shapes = [
+    <g key="a"><circle cx="300" cy="200" r="140" /><rect x="420" y="80" width="200" height="240" rx="100" opacity=".55" /></g>,
+    <g key="b"><rect x="160" y="70" width="180" height="260" rx="28" /><rect x="380" y="110" width="180" height="260" rx="28" opacity=".55" /></g>,
+    <g key="c"><path d="M120 320 320 80l200 240z" /><circle cx="560" cy="150" r="70" opacity=".55" /></g>,
+    <g key="d"><rect x="120" y="230" width="60" height="100" /><rect x="210" y="170" width="60" height="160" /><rect x="300" y="120" width="60" height="210" /><rect x="390" y="190" width="60" height="140" opacity=".55" /><rect x="480" y="90" width="60" height="240" /></g>,
+  ];
+  return (
+    <svg className="v2-art" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice" style={{ background: p.hue, color: p.ink }} aria-hidden="true">
+      <g fill="currentColor">{shapes[i % shapes.length]}</g>
+    </svg>
+  );
+}
+
+export function Work({ variant }: { variant: string }) {
+  const [hover, setHover] = useState(0);
+  return (
+    <section className={`v2-work v2-work-${variant}`} id="work">
+      <div className="v2-wrap v2-head">
+        <h2 className="v2-h2">Selected work</h2>
+        <p className="v2-note">Project names and images are placeholders until the first case studies are ready.</p>
+      </div>
+      {variant === "list" ? (
+        <div className="v2-wrap v2-list" data-hover-list>
+          {projects.map((p, i) => (
+            <a key={p.name} href="#work" className="v2-list-row" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}>
+              <span className="v2-list-name">{p.name}</span>
+              <span className="v2-list-what">{p.what}</span>
+              <span className="v2-list-year">{p.year}</span>
+            </a>
+          ))}
+          <div className="v2-list-preview" data-hover-preview aria-hidden="true">
+            {projects.map((p, i) => <div key={p.name} className={i === hover ? "is-on" : ""}><ProjectArt i={i} /></div>)}
+          </div>
+        </div>
+      ) : (
+        <div className="v2-wrap v2-stack" data-stack>
+          {projects.map((p, i) => (
+            <a key={p.name} href="#work" className="v2-card" style={{ top: `calc(96px + ${i * 22}px)` }}>
+              <div className="v2-card-meta">
+                <span className="v2-card-name">{p.name}</span>
+                <span>{p.what}</span>
+                <span>{p.year}</span>
+              </div>
+              <ProjectArt i={i} />
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Services ---------- */
+
+export function Services() {
+  const [open, setOpen] = useState(0);
+  return (
+    <section className="v2-services v2-wrap" id="services">
+      <div className="v2-head">
+        <h2 className="v2-h2">What we do</h2>
+        <p className="v2-note">Book one service or all of them. Most clients start with design and stay for the build.</p>
+      </div>
+      <ul className="v2-acc">
+        {services.map((s, i) => {
+          const on = open === i;
+          return (
+            <li key={s.name} className={on ? "is-open" : ""}>
+              <button className="v2-acc-head" aria-expanded={on} onClick={() => setOpen(on ? -1 : i)}>
+                <span className="v2-acc-name">{s.name}</span>
+                <span className="v2-acc-time">{s.time}</span>
+                <span className="v2-acc-icon" aria-hidden="true" />
+              </button>
+              <div className="v2-acc-body">
+                <div className="v2-acc-inner">
+                  <p>{s.text}</p>
+                  <ul>{s.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Process ---------- */
+
+export function Process({ variant }: { variant: string }) {
+  return (
+    <section className={`v2-process v2-process-${variant}`} id="process" data-hsection={variant === "horizontal" ? "" : undefined}>
+      <div className="v2-process-sticky">
+        <div className="v2-wrap v2-head">
+          <h2 className="v2-h2">How a project runs</h2>
+          <p className="v2-note">A typical product engagement, from first call to launch. Smaller projects move faster.</p>
+        </div>
+        <div className="v2-process-track" data-htrack>
+          {process.map((s, i) => (
+            <article key={s.name} className="v2-step">
+              <span className="v2-step-when">{s.when}</span>
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+              <div className="v2-step-bar" aria-hidden="true"><span style={{ width: `${(i + 1) * 25}%` }} /></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Studio and time zones ---------- */
+
+const CITIES = [
+  { name: "London", tz: "Europe/London" },
+  { name: "New York", tz: "America/New_York" },
+  { name: "Singapore", tz: "Asia/Singapore" },
+];
+
+function offsetHours(tz: string, at: Date) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "numeric", minute: "numeric", hourCycle: "h23", day: "numeric" }).formatToParts(at);
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const utc = at.getUTCHours() + at.getUTCMinutes() / 60;
+  let diff = g("hour") + g("minute") / 60 - utc;
+  if (g("day") !== at.getUTCDate()) diff += diff < 0 ? 24 : -24;
+  if (diff > 14) diff -= 24;
+  if (diff < -12) diff += 24;
+  return diff;
+}
+
+function useNow() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    tick();
+    const id = setInterval(tick, 15000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+export function Clock({ tz = studio.timeZone }: { tz?: string }) {
+  const now = useNow();
+  const t = now ? new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(now) : "--:--";
+  return <span suppressHydrationWarning>{t}</span>;
+}
+
+export function Studio() {
+  const now = useNow();
+  // Each row shows that city's 9:00 to 18:00 working day on the studio's 24-hour clock.
+  const home = now ? offsetHours(studio.timeZone, now) : 8;
+  const rows = [{ name: "Studio", tz: studio.timeZone }, ...CITIES].map((c) => {
+    const start = (((9 - ((now ? offsetHours(c.tz, now) : 0) - home)) % 24) + 24) % 24;
+    return { ...c, start };
+  });
+  return (
+    <section className="v2-studio" id="studio">
+      <div className="v2-wrap v2-studio-grid">
+        <div>
+          <h2 className="v2-h2">One team, across your time zone</h2>
+          <ul className="v2-principles">
+            {principles.map((p) => <li key={p.name}><h3>{p.name}</h3><p>{p.text}</p></li>)}
+          </ul>
+        </div>
+        <div className="v2-tz">
+          <div className="v2-tz-now">
+            <span className="v2-dot" />
+            <span>Studio time <strong><Clock /></strong> {studio.timeZoneLabel}</span>
+          </div>
+          <div className="v2-tz-chart" role="img" aria-label="Working hours of the studio compared with London, New York and Singapore">
+            {rows.map((r) => (
+              <div key={r.name} className="v2-tz-row">
+                <span className="v2-tz-name">{r.name}</span>
+                <div className="v2-tz-bar">
+                  {[0, 24].map((shift) => (
+                    <span key={shift} style={{ left: `${((r.start - shift) / 24) * 100}%`, width: `${(9 / 24) * 100}%` }} />
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="v2-tz-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+          </div>
+          <p className="v2-note">Working hours, 9:00 to 18:00 local, on studio time. Studio location and time zone are placeholders.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- FAQ ---------- */
+
+export function Faq() {
+  const [open, setOpen] = useState(-1);
+  return (
+    <section className="v2-faq v2-wrap">
+      <h2 className="v2-h2">Questions</h2>
+      <ul className="v2-acc v2-acc-small">
+        {faq.map((f, i) => {
+          const on = open === i;
+          return (
+            <li key={f.q} className={on ? "is-open" : ""}>
+              <button className="v2-acc-head" aria-expanded={on} onClick={() => setOpen(on ? -1 : i)}>
+                <span className="v2-acc-name">{f.q}</span>
+                <span className="v2-acc-icon" aria-hidden="true" />
+              </button>
+              <div className="v2-acc-body"><div className="v2-acc-inner"><p>{f.a}</p></div></div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Closing and footer ---------- */
+
+export function Closing() {
+  return (
+    <footer className="v2-closing">
+      <div className="v2-wrap v2-closing-top">
+        <h2 className="v2-display v2-closing-title">{closing.title}</h2>
+        <div className="v2-closing-side">
+          <p>{closing.text}</p>
+          <a className="v2-btn v2-btn-accent" href={mail}>{closing.cta}<Arrow /></a>
+          <a className="v2-mail" href={mail}>{studio.email}</a>
+        </div>
+      </div>
+      <div className="v2-wrap v2-foot">
+        <ul>{studio.socials.map((s) => <li key={s}><a href="#top">{s}</a></li>)}</ul>
+        <span>Studio time <Clock /> {studio.timeZoneLabel}</span>
+        <span>© {new Date().getFullYear()} {studio.name}</span>
+      </div>
+      <div className="v2-wordmark" aria-hidden="true" data-letters>{studio.name}</div>
+    </footer>
+  );
+}

@@ -1,0 +1,146 @@
+// V2 motion. Each effect hooks onto data-* attributes in sections.tsx.
+// Returns a cleanup that undoes everything, so the page can re-run it when settings change.
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+function splitWords(el: HTMLElement) {
+  if (el.dataset.split) return;
+  const words = (el.textContent ?? "").split(/\s+/).filter(Boolean);
+  el.textContent = "";
+  words.forEach((w, i) => {
+    const o = document.createElement("span"); o.className = "v2-w";
+    const n = document.createElement("span"); n.className = "v2-wi"; n.textContent = w;
+    o.append(n); el.append(o);
+    if (i < words.length - 1) el.append(" ");
+  });
+  el.dataset.split = "1";
+}
+
+function splitLetters(el: HTMLElement) {
+  if (el.dataset.split) return;
+  const text = el.textContent ?? "";
+  el.textContent = "";
+  for (const ch of text) {
+    const o = document.createElement("span"); o.className = "v2-ch";
+    const n = document.createElement("span"); n.className = "v2-chi"; n.textContent = ch;
+    o.append(n); el.append(o);
+  }
+  el.dataset.split = "1";
+}
+
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+export function runMotion(root: HTMLElement, opts: { intro: boolean }): () => void {
+  const cleanups: (() => void)[] = [];
+  const ctx = gsap.context(() => {
+    // Hero headline: words rise once on load.
+    root.querySelectorAll<HTMLElement>("[data-rise]").forEach((el) => {
+      splitWords(el);
+      if (opts.intro) gsap.from(el.querySelectorAll(".v2-wi"), { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.05, delay: 0.1 });
+    });
+
+    // Hero product story: four layers wipe in as the pinned section scrolls.
+    const story = root.querySelector<HTMLElement>('[data-hero="story"]');
+    if (story) {
+      const layers = Array.from(story.querySelectorAll<HTMLElement>("[data-layer]")).slice(1);
+      const stages = Array.from(story.querySelectorAll<HTMLElement>("[data-stage]"));
+      const urls = Array.from(story.querySelectorAll<HTMLElement>("[data-url]"));
+      const bar = story.querySelector<HTMLElement>("[data-progress]");
+      const device = story.querySelector<HTMLElement>("[data-device]");
+      let cur = -1;
+      const update = (p: number) => {
+        layers.forEach((l, i) => {
+          const t = clamp((p - (0.18 + i * 0.25)) / 0.12);
+          l.style.clipPath = `inset(0 ${(1 - t) * 100}% 0 0)`;
+        });
+        // A stage counts as reached once its layer is half wiped in.
+        const stage = [0.24, 0.49, 0.74].filter((t) => p >= t).length;
+        if (stage !== cur) {
+          cur = stage;
+          stages.forEach((s, j) => s.classList.toggle("is-on", j === stage));
+          urls.forEach((u, j) => u.classList.toggle("is-on", j === stage));
+        }
+        if (bar) bar.style.transform = `scaleX(${p})`;
+        if (device) device.style.transform = `translateY(${(0.5 - p) * 24}px) rotate(${(0.5 - p) * -1.2}deg)`;
+      };
+      update(0);
+      ScrollTrigger.create({ trigger: story, start: "top top", end: "bottom bottom", onUpdate: (st) => update(st.progress) });
+      cleanups.push(() => {
+        layers.forEach((l) => (l.style.clipPath = ""));
+        if (device) device.style.transform = "";
+        if (bar) bar.style.transform = "";
+      });
+    }
+
+    // Intro paragraph: words light up while scrolling.
+    root.querySelectorAll<HTMLElement>("[data-words]").forEach((el) => {
+      splitWords(el);
+      gsap.fromTo(el.querySelectorAll(".v2-w"), { opacity: 0.18 }, {
+        opacity: 1, stagger: 0.1, ease: "none",
+        scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 50%", scrub: true },
+      });
+    });
+
+    // Work, stacked cards: the card underneath shrinks back as the next one covers it.
+    root.querySelectorAll<HTMLElement>("[data-stack]").forEach((wrap) => {
+      const cards = Array.from(wrap.children) as HTMLElement[];
+      cards.forEach((card, i) => {
+        const next = cards[i + 1];
+        if (!next) return;
+        gsap.to(card, { scale: 0.94, ease: "none",
+          scrollTrigger: { trigger: next, start: "top bottom", end: "top 30%", scrub: true } });
+      });
+    });
+
+    // Work, list: the preview follows the cursor.
+    root.querySelectorAll<HTMLElement>("[data-hover-list]").forEach((list) => {
+      const pv = list.querySelector<HTMLElement>("[data-hover-preview]");
+      if (!pv) return;
+      const xTo = gsap.quickTo(pv, "x", { duration: 0.6, ease: "power3" });
+      const yTo = gsap.quickTo(pv, "y", { duration: 0.6, ease: "power3" });
+      gsap.set(pv, { autoAlpha: 0, scale: 0.85, xPercent: -50, yPercent: -50 });
+      const move = (e: MouseEvent) => { const r = list.getBoundingClientRect(); xTo(e.clientX - r.left); yTo(e.clientY - r.top); };
+      const show = () => gsap.to(pv, { autoAlpha: 1, scale: 1, duration: 0.35 });
+      const hide = () => gsap.to(pv, { autoAlpha: 0, scale: 0.85, duration: 0.35 });
+      list.addEventListener("mousemove", move);
+      list.addEventListener("mouseenter", show);
+      list.addEventListener("mouseleave", hide);
+      cleanups.push(() => {
+        list.removeEventListener("mousemove", move);
+        list.removeEventListener("mouseenter", show);
+        list.removeEventListener("mouseleave", hide);
+      });
+    });
+
+    // Process: the track scrolls sideways while the section is held in place.
+    root.querySelectorAll<HTMLElement>("[data-hsection]").forEach((sec) => {
+      const track = sec.querySelector<HTMLElement>("[data-htrack]");
+      if (!track || innerWidth < 760) return;
+      const dist = () => Math.max(0, track.scrollWidth - track.clientWidth);
+      const size = () => { sec.style.height = `${innerHeight + dist()}px`; };
+      size();
+      gsap.to(track, { x: () => -dist(), ease: "none",
+        scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true, onRefreshInit: size } });
+      sec.classList.add("is-pinned");
+      cleanups.push(() => { sec.style.height = ""; sec.classList.remove("is-pinned"); });
+    });
+
+    // Footer wordmark: letters rise when it comes into view.
+    root.querySelectorAll<HTMLElement>("[data-letters]").forEach((el) => {
+      splitLetters(el);
+      gsap.from(el.querySelectorAll(".v2-chi"), { yPercent: 100, duration: 1.2, ease: "power4.out", stagger: 0.06,
+        scrollTrigger: { trigger: el, start: "top 92%" } });
+    });
+  }, root);
+
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+
+  return () => {
+    cleanups.forEach((f) => f());
+    ctx.revert();
+  };
+}
+
+export { gsap, ScrollTrigger };
